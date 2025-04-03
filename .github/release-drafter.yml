@@ -1,0 +1,54 @@
+name: Release Drafter
+
+# This is the version of the Release Drafter action to use
+version: 5.18.0
+
+# The template for the release notes
+template: |
+  ## What's Changed
+  $CHANGES
+
+  ## Contributors
+  $CONTRIBUTORS
+
+# The categories for the changes
+categories:
+  - title: 🚀 Features
+    label: feature
+  - title: 🐛 Bug Fixes
+    label: bug
+  - title: 📚 Documentation
+    label: documentation
+  - title: 🔧 Maintenance
+    label: maintenance
+  - title: 🏗️ Build
+    label: build
+  - title: 🧪 Tests
+    label: test
+
+# Optional: Customize the changelog header
+changelog_header: |
+  ## Changelog
+
+# Optional: Customize the changelog footer
+changelog_footer: |
+  Thank you for your contributions!
+
+# Optional: Customize the draft release title
+draft_release_title: |
+  Release $NEXT_RELEASE_VERSION
+
+# Optional: Customize the release notes
+release_notes:
+  # This will include the pull request number and title in the release notes
+  template: |
+    - $TITLE (#$NUMBER)
+
+# Optional: Customize the behavior of the action
+ignore:
+  - label: "wontfix"
+  - label: "invalid"
+  - label: "duplicate"
+
+# Optional: Specify the versioning strategy
+versioning_strategy: "auto"
