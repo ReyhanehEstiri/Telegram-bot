@@ -1,54 +1,43 @@
-name: Release Drafter
-
-# This is the version of the Release Drafter action to use
-version: 5.18.0
-
-# The template for the release notes
-template: |
-  ## What's Changed
-  $CHANGES
-
-  ## Contributors
-  $CONTRIBUTORS
-
-# The categories for the changes
+template: $CHANGES
+category-template: "### $TITLE"
+name-template: "Release v$RESOLVED_VERSION 🌈"
+tag-template: "v$RESOLVED_VERSION"
+change-template: "- $TITLE [@$AUTHOR](https://github.com/$AUTHOR) ([#$NUMBER]($URL))"
+change-title-escapes: '\<&'
+exclude-labels:
+  - "dependencies"
+  - "skip-changelog"
 categories:
-  - title: 🚀 Features
-    label: feature
-  - title: 🐛 Bug Fixes
-    label: bug
-  - title: 📚 Documentation
-    label: documentation
-  - title: 🔧 Maintenance
-    label: maintenance
-  - title: 🏗️ Build
-    label: build
-  - title: 🧪 Tests
-    label: test
-
-# Optional: Customize the changelog header
-changelog_header: |
-  ## Changelog
-
-# Optional: Customize the changelog footer
-changelog_footer: |
-  Thank you for your contributions!
-
-# Optional: Customize the draft release title
-draft_release_title: |
-  Release $NEXT_RELEASE_VERSION
-
-# Optional: Customize the release notes
-release_notes:
-  # This will include the pull request number and title in the release notes
-  template: |
-    - $TITLE (#$NUMBER)
-
-# Optional: Customize the behavior of the action
-ignore:
-  - label: "wontfix"
-  - label: "invalid"
-  - label: "duplicate"
-
-# Optional: Specify the versioning strategy
-versioning_strategy: "auto"
+  - title: "💥 破坏性变更"
+    labels:
+      - "Breaking"
+  - title: "🚀 新功能"
+    labels:
+      - "feature"
+      - "enhancement"
+  - title: "🐛 Bug 修复"
+    labels:
+      - "fix"
+      - "bugfix"
+      - "bug"
+  - title: "📝 文档"
+    labels:
+      - "documentation"
+  - title: "💫 杂项"
+  - title: "🍻 插件发布"
+    label: "Plugin"
+  - title: "🍻 机器人发布"
+    label: "Bot"
+  - title: "🍻 适配器发布"
+    label: "Adapter"
+version-resolver:
+  major:
+    labels:
+      - "major"
+  minor:
+    labels:
+      - "minor"
+  patch:
+    labels:
+      - "patch"
+  default: patch
