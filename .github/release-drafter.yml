@@ -8,27 +8,27 @@ exclude-labels:
   - "dependencies"
   - "skip-changelog"
 categories:
-  - title: "💥 破坏性变更"
+  - title: "💥 Breaking Changes"
     labels:
       - "Breaking"
-  - title: "🚀 新功能"
+  - title: "🚀 New Features"
     labels:
       - "feature"
       - "enhancement"
-  - title: "🐛 Bug 修复"
+  - title: "🐛 Bug Fixes"
     labels:
       - "fix"
       - "bugfix"
       - "bug"
-  - title: "📝 文档"
+  - title: "📝 Documentation"
     labels:
       - "documentation"
-  - title: "💫 杂项"
-  - title: "🍻 插件发布"
+  - title: "💫 Miscellaneous"
+  - title: "🍻 Plugin Releases"
     label: "Plugin"
-  - title: "🍻 机器人发布"
+  - title: "🍻 Bot Releases"
     label: "Bot"
-  - title: "🍻 适配器发布"
+  - title: "🍻 Adapter Releases"
     label: "Adapter"
 version-resolver:
   major:
