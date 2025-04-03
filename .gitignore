@@ -1,0 +1,6 @@
+# Idea files
+.idea
+.vscode
+
+# Virtual env files
+.venv
