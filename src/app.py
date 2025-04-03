@@ -1,8 +1,8 @@
 import os
 
 from dotenv import load_dotenv
-from telegram import Update
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, CallbackQueryHandler
 
 from src.configs.config import CONFIG
 from src.messages.dev_messages import *
@@ -17,27 +17,47 @@ bot_admins = CONFIG['bot_admins']
 def set_bot_handlers(app: ApplicationBuilder) -> None:
     app.add_handler(CommandHandler("hello", hello))
     app.add_handler(CommandHandler("start", start))
+    app.add_handler(CallbackQueryHandler(button_click))
 
 async def hello(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text(f'Hello {update.effective_user.first_name}')
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    await update.message.reply_text(startup_message)
+    keyboard = [
+        [InlineKeyboardButton("💰 قیمت طلا", callback_data='gold')],
+        [InlineKeyboardButton("💵 قیمت دلار", callback_data='dollar')],
+        [InlineKeyboardButton("🪙 قیمت سکه", callback_data='coin')]
+    ]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+
+    await update.message.reply_text(startup_message, reply_markup=reply_markup)
+
+
+async def button_click(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    query = update.callback_query
+    await query.answer()
+
+    if query.data == "gold":
+        await query.edit_message_text(text="💰 قیمت طلا: ")
+    elif query.data == "dollar":
+        await query.edit_message_text(text="💵 قیمت دلار: ")
+    elif query.data == "coin":
+        await query.edit_message_text(text="🪙 قیمت سکه: ")
 
 
 async def send_startup_message(app: ApplicationBuilder) -> None:
-    for admin_id in bot_admins:
-        await app.bot.send_message(chat_id=admin_id, text=deploy_success_message)
+    try:
+        for admin_id in bot_admins:
+            await app.bot.send_message(chat_id=admin_id, text=deploy_success_message)
+    except:
+        pass
+
 
 
 app = ApplicationBuilder().token(bot_api_key).build()
 
 set_bot_handlers(app)
+send_startup_message(app)
 
-async def main():
-    await send_startup_message(app)
-    app.run_polling()
-
-import asyncio
-asyncio.run(main())
+app.run_polling()
