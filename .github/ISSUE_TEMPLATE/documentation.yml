@@ -1,0 +1,28 @@
+name: Documentation Request
+title: "Documentation Request: {name}"
+description: Request to improve or add documentation
+labels: ["Documentation", "Request"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Document Name
+      description: The name of the document you want to improve
+    validations:
+      required: true
+
+  - type: textarea
+    id: missing_info
+    attributes:
+      label: Missing Information
+      description: Describe the missing or unclear information
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested_changes
+    attributes:
+      label: Suggested Changes
+      description: Provide specific suggestions for improvement
+    validations:
+      required: true

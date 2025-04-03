@@ -1,0 +1,21 @@
+name: General Feedback
+title: "General Feedback: {name}"
+description: Provide feedback on the Telegram bot
+labels: ["Feedback"]
+body:
+  - type: input
+    id: feedback_type
+    attributes:
+      label: Feedback Type
+      description: Select the type of feedback (Positive/Negative/Suggestion)
+      placeholder: e.g. Positive, Negative, Suggestion
+    validations:
+      required: true
+
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your Feedback
+      description: Provide your feedback in detail
+    validations:
+      required: true

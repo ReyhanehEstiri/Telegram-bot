@@ -1,0 +1,36 @@
+name: Enhancement Request
+title: "Enhancement Request: {name}"
+description: Request to enhance an existing feature
+labels: ["Enhancement", "Request"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Enhancement Name
+      description: The name of the feature you want to enhance
+    validations:
+      required: true
+
+  - type: textarea
+    id: current_behavior
+    attributes:
+      label: Current Behavior
+      description: Describe the current behavior of the feature
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed_enhancement
+    attributes:
+      label: Proposed Enhancement
+      description: Describe the enhancement you would like to see
+    validations:
+      required: true
+
+  - type: input
+    id: benefits
+    attributes:
+      label: Enhancement Benefits
+      description: The benefits this enhancement will bring
+    validations:
+      required: true

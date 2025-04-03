@@ -1,0 +1,36 @@
+name: Feature Request
+title: "Feature Request: {name}"
+description: Request to add a new feature to the Telegram bot
+labels: ["Feature", "Request"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Feature Name
+      description: A short name for the requested feature
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Feature Description
+      description: A detailed description of the feature you want to add
+    validations:
+      required: true
+
+  - type: input
+    id: benefits
+    attributes:
+      label: Benefits
+      description: The benefits this feature will bring
+    validations:
+      required: true
+
+  - type: input
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: Any alternative solutions or features you have considered
+    validations:
+      required: false
