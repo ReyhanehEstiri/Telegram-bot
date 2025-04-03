@@ -34,6 +34,10 @@ async def send_startup_message(app: ApplicationBuilder) -> None:
 app = ApplicationBuilder().token(bot_api_key).build()
 
 set_bot_handlers(app)
-send_startup_message(app)
 
-app.run_polling()
+async def main():
+    await send_startup_message(app)
+    app.run_polling()
+
+import asyncio
+asyncio.run(main())
