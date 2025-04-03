@@ -7,7 +7,7 @@ from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
 load_dotenv()
 
 bot_api_key = os.getenv('BOT_API_KEY')
-bot_admin_id = 116969885
+bot_admins = [116969885, 194623746]
 
 
 async def hello(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -15,7 +15,8 @@ async def hello(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 async def send_startup_message(app: ApplicationBuilder) -> None:
-    await app.bot.send_message(chat_id=bot_admin_id, text="The bot has started successfully!")
+    for admin_id in bot_admins:
+        await app.bot.send_message(chat_id=admin_id, text="The bot has started successfully!")
 
 
 app = ApplicationBuilder().token(bot_api_key).build()
