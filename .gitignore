@@ -4,3 +4,7 @@
 
 # Virtual env files
 .venv
+
+# Env files
+.env
+.env.*
