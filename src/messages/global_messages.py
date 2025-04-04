@@ -1,3 +1,4 @@
-startup_message = """
-Hello world!
+startup_message = """ 
+🪙 به Gold Sync خوش آمدید🪙
+ 📊 نرخ لحظه‌ای طلا و ارز را همین‌جا دریافت کنید.
 """
