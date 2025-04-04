@@ -23,8 +23,10 @@ logger = logging.getLogger(__name__)
 
 class TelegramBot:
     def __init__(self) -> None:
+        self.environment = os.getenv("ENVIRONMENT", 'development').lower()
         self.bot_api_key: str = os.getenv("BOT_API_KEY", "")
         self.bot_admins: List[int] = CONFIG.get("bot_admins", [])
+        self.webhook_url = os.getenv("WEBHOOK_URL", "")
         self.app: Optional[Application] = None
         self.gold_service = GoldService()
         self.dollar_service = DollarService()
@@ -124,5 +126,15 @@ class TelegramBot:
         if not self.app:
             raise RuntimeError("Application not initialized")
 
-        logger.info("Starting bot...")
-        self.app.run_polling()
+        if self.environment == 'production':
+            logger.info("Running app in production mode!")
+            self.app.run_webhook(
+                listen=str(os.getenv('HOST', '0.0.0.0')),
+                port=int(os.getenv('PORT', 443)),
+                url_path=self.bot_api_key,
+                webhook_url=self.webhook_url,
+            )
+        else:
+            logger.info("Running app in development mode!")
+            self.app.bot.delete_webhook(drop_pending_updates=False)
+            self.app.run_polling()
