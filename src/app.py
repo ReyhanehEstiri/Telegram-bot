@@ -25,9 +25,8 @@ async def hello(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     keyboard = [
-        [InlineKeyboardButton("💰 قیمت طلا", callback_data='gold')],
+        [InlineKeyboardButton("💰 قیمت لحظه ای طلا", callback_data='gold')],
         [InlineKeyboardButton("💵 قیمت دلار", callback_data='dollar')],
-        [InlineKeyboardButton("🪙 قیمت سکه", callback_data='coin')]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
 
@@ -39,11 +38,10 @@ async def button_click(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     await query.answer()
 
     if query.data == "gold":
-        await query.edit_message_text(text="💰 قیمت طلا: ")
+        service = GoldService()
+        await query.edit_message_text(text=service.get_Gprice())
     elif query.data == "dollar":
         await query.edit_message_text(text="💵 قیمت دلار: ")
-    elif query.data == "coin":
-        await query.edit_message_text(text="🪙 قیمت سکه: ")
 
 
 async def send_startup_message(app: ApplicationBuilder) -> None:
@@ -52,6 +50,28 @@ async def send_startup_message(app: ApplicationBuilder) -> None:
             await app.bot.send_message(chat_id=admin_id, text=deploy_success_message)
     except:
         pass
+
+
+class GoldService:
+    def get_Gprice(self):
+        global_gold_price = "3,124.57"
+        gram18_price = "82,382,000"
+        full_sekke = "94,915,000"
+        half_sekke = "64,900,000"
+        quarter_sekke = "34,900,000"
+        grammy_sekke = "15,480,000"
+
+        message = gold_message.format(
+            global_gold_price=global_gold_price,
+            gram18_price=gram18_price,
+            full_sekke=full_sekke,
+            half_sekke=half_sekke,
+            quarter_sekke=quarter_sekke,
+            grammy_sekke=grammy_sekke
+        )
+
+        return message
+
 
 
 
