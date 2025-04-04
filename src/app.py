@@ -1,63 +1,25 @@
-import os
+import logging
 
 from dotenv import load_dotenv
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes, CallbackQueryHandler
 
-from src.configs.config import CONFIG
-from src.messages.dev_messages import *
-from src.messages.global_messages import *
+from configs.config import CONFIG
+from models.telegram_bot import TelegramBot
 
 load_dotenv()
 
-bot_api_key = os.getenv('BOT_API_KEY')
-bot_admins = CONFIG['bot_admins']
+# Configure logging
+LOG_LEVEL = CONFIG.get("log_level", "INFO").upper()
+logging.basicConfig(format="%(asctime)s - %(levelname)s - %(name)s - %(message)s", level=LOG_LEVEL)
 
+logger = logging.getLogger(__name__)
 
-def set_bot_handlers(app: ApplicationBuilder) -> None:
-    app.add_handler(CommandHandler("hello", hello))
-    app.add_handler(CommandHandler("start", start))
-    app.add_handler(CallbackQueryHandler(button_click))
-
-async def hello(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    await update.message.reply_text(f'Hello {update.effective_user.first_name}')
-
-
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    keyboard = [
-        [InlineKeyboardButton("💰 قیمت طلا", callback_data='gold')],
-        [InlineKeyboardButton("💵 قیمت دلار", callback_data='dollar')],
-        [InlineKeyboardButton("🪙 قیمت سکه", callback_data='coin')]
-    ]
-    reply_markup = InlineKeyboardMarkup(keyboard)
-
-    await update.message.reply_text(startup_message, reply_markup=reply_markup)
-
-
-async def button_click(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    query = update.callback_query
-    await query.answer()
-
-    if query.data == "gold":
-        await query.edit_message_text(text="💰 قیمت طلا: ")
-    elif query.data == "dollar":
-        await query.edit_message_text(text="💵 قیمت دلار: ")
-    elif query.data == "coin":
-        await query.edit_message_text(text="🪙 قیمت سکه: ")
-
-
-async def send_startup_message(app: ApplicationBuilder) -> None:
+if __name__ == "__main__":
     try:
-        for admin_id in bot_admins:
-            await app.bot.send_message(chat_id=admin_id, text=deploy_success_message)
-    except:
-        pass
+        logger.info(f"Starting service")
 
-
-
-app = ApplicationBuilder().token(bot_api_key).build()
-
-set_bot_handlers(app)
-send_startup_message(app)
-
-app.run_polling()
+        bot = TelegramBot()
+        bot.initialize()
+        bot.run()
+    except Exception as e:
+        logger.critical(f"Bot failed to start: {e}")
+        raise

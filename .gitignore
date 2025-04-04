@@ -1,6 +1,7 @@
 # Idea files
 .idea
 .vscode
+__pycache__/
 
 # Virtual env files
 .venv

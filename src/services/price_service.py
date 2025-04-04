@@ -23,3 +23,7 @@ class PriceService(ABC):
             PriceServiceError: If there's an error fetching the price
         """
         pass
+
+    @abstractmethod
+    def get_full_report(self) -> str:
+        pass
