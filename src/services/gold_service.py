@@ -1,7 +1,12 @@
+import logging
 from datetime import datetime
 from typing import final
 
+import requests
+
 from .price_service import PriceService
+
+logger = logging.getLogger(__name__)
 
 
 @final
@@ -21,7 +26,9 @@ class GoldService(PriceService):
         Supported symbols:
         - GOLD_OUNCE (global gold per ounce in USD)
         - GOLD_18K (18k gold per gram in IRR)
-        - COIN_FULL (full Bahar Azadi coin)
+        - GOLD_24K (24k gold per gram in IRR)
+        - COIN_FULL_EMAMI (full EMAMI coin)
+        - COIN_FULL_BAHAR (full Bahar Azadi coin)
         - COIN_HALF (half coin)
         - COIN_QUARTER (quarter coin)
         - COIN_GRAM (gram coin)
@@ -42,11 +49,11 @@ class GoldService(PriceService):
 
         return self.cache[symbol]
 
-    def get_full_report(self) -> str:
+    def get_full_report(self, force_update=False) -> str:
         """
         Returns a formatted report of all gold prices in Persian/English
         """
-        self._update_prices()
+        self._update_prices(force_update)
 
         report = f"""
 💰 قیمت لحظه‌ای طلا
@@ -55,13 +62,16 @@ class GoldService(PriceService):
 🔸 قیمت هر اونس طلا: ${self.cache['GOLD_OUNCE']:,}
 
 🔹 قیمت طلا در ایران:
-🔸 قیمت هر گرم طلای ۱۸ عیار: {self.cache['GOLD_18K']:,} تومان
-🔸 قیمت سکه تمام بهار آزادی: {self.cache['COIN_FULL']:,} تومان
+🔸 قیمت هر گرم طلای 18 عیار: {self.cache['GOLD_18K']:,} تومان
+🔸 قیمت هر گرم طلای 24 عیار: {self.cache['GOLD_24K']:,} تومان
+🔸 قیمت سکه تمام امامی: {self.cache['COIN_FULL_EMAMI']:,} تومان
+🔸 قیمت سکه تمام بهار آزادی: {self.cache['COIN_FULL_BAHAR']:,} تومان
 🔸 قیمت نیم‌سکه: {self.cache['COIN_HALF']:,} تومان
 🔸 قیمت ربع‌سکه: {self.cache['COIN_QUARTER']:,} تومان
 🔸 قیمت سکه گرمی: {self.cache['COIN_GRAM']:,} تومان
 
-🕒 آخرین بروزرسانی: {self.last_update}
+🕒 آخرین بروزرسانی:
+{self.last_update}
 
 🔹 نکات مهم:
 🔸 قیمت‌ها به‌طور لحظه‌ای و بر اساس شرایط بازار تغییر می‌کنند
@@ -71,18 +81,45 @@ class GoldService(PriceService):
 """
         return report.strip()
 
-    def _update_prices(self):
-        """Update prices from data source (mock implementation)"""
-        if self.last_update and (datetime.now() - self.last_update).seconds < 60:
-            return  # Don't update more than once per minute
+    def _update_prices(self, force_update=False):
+        if not force_update and self.last_update and (datetime.now() - self.last_update).seconds < 5 * 60:
+            return  # Don't update more than once per 5 minute
 
-        # Mock data - in real implementation this would come from API
+        try:
+            headers = {
+                'accept': '*/*',
+                'accept-language': 'en-GB,en;q=0.9,fa;q=0.8,en-US;q=0.7',
+                'cache-control': 'no-cache',
+                'origin': 'https://www.tgju.org',
+                'pragma': 'no-cache',
+                'priority': 'u=1, i',
+                'referer': 'https://www.tgju.org/',
+                'sec-ch-ua': '"Chromium";v="134", "Not:A-Brand";v="24", "Google Chrome";v="134"',
+                'sec-ch-ua-mobile': '?0',
+                'sec-ch-ua-platform': '"Windows"',
+                'sec-fetch-dest': 'empty',
+                'sec-fetch-mode': 'cors',
+                'sec-fetch-site': 'same-site',
+                'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+            }
+
+            params = {
+                # 'rev': '41jNfnEKv1ayH5wUAJPLcfmHIAGC7y2kjOotEnaRSOHwcsaGZN5RxZzcmoRl',
+            }
+
+            response = requests.get('https://call4.tgju.org/ajax.json', params=params, headers=headers)
+        except Exception as e:
+            logger.error(e)
+            return None
+
         self.cache = {
-            'GOLD_OUNCE': 1_950.50,  # Global gold price per ounce in USD
-            'GOLD_18K': 2_500_000,  # 18k gold per gram in IRR
-            'COIN_FULL': 30_000_000,  # Full Bahar Azadi coin
-            'COIN_HALF': 15_500_000,  # Half coin
-            'COIN_QUARTER': 8_000_000,  # Quarter coin
-            'COIN_GRAM': 3_000_000  # Gram coin
+            'GOLD_OUNCE': float(response.json()['current']['ons']['p'].replace(",", "")) / 10,
+            'GOLD_18K': int(int(response.json()['current']['geram18']['p'].replace(",", "")) / 10),
+            'GOLD_24K': int(int(response.json()['current']['geram24']['p'].replace(",", "")) / 10),
+            'COIN_FULL_EMAMI': int(int(response.json()['current']['sekee']['p'].replace(",", "")) / 10),
+            'COIN_FULL_BAHAR': int(int(response.json()['current']['sekeb']['p'].replace(",", "")) / 10),
+            'COIN_HALF': int(int(response.json()['current']['nim']['p'].replace(",", "")) / 10),
+            'COIN_QUARTER': int(int(response.json()['current']['rob']['p'].replace(",", "")) / 10),
+            'COIN_GRAM': int(int(response.json()['current']['gerami']['p'].replace(",", "")) / 10)
         }
         self.last_update = datetime.now()
