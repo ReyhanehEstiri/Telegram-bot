@@ -1,7 +1,12 @@
+import logging
 from datetime import datetime
 from typing import final
 
+import requests
+
 from .price_service import PriceService
+
+logger = logging.getLogger(__name__)
 
 
 @final
@@ -38,18 +43,16 @@ class DollarService(PriceService):
 
         return self.cache[symbol]
 
-    def get_full_report(self) -> str:
+    def get_full_report(self, force_update=False) -> str:
         """
         Returns a formatted report of all currency prices in Persian/English
         """
-        self._update_prices()
+        self._update_prices(force_update)
         report = f"""
 💵 قیمت لحظه‌ای ارز
 
 🔹 قیمت دلار در بازار ایران:
-🔸 قیمت دلار (سنا): {self.cache['USD_SENA']:,} تومان
 🔸 قیمت دلار (بازار آزاد): {self.cache['USD_FREE']:,} تومان
-🔸 قیمت دلار (نیما): {self.cache['USD_NIMA']:,} تومان
 
 🔹 قیمت سایر ارزها:
 🔸 قیمت یورو: {self.cache['EUR']:,} تومان
@@ -57,7 +60,8 @@ class DollarService(PriceService):
 🔸 قیمت درهم امارات: {self.cache['AED']:,} تومان
 🔸 قیمت لیر ترکیه: {self.cache['TRY']:,} تومان
 
-🕒 آخرین بروزرسانی: {self.last_update}
+🕒 آخرین بروزرسانی:
+{self.last_update}
 
 🔹 نکات مهم:
 🔸 قیمت‌ها ممکن است هر لحظه تغییر کنند
@@ -67,19 +71,42 @@ class DollarService(PriceService):
         """
         return report.strip()
 
-    def _update_prices(self):
-        """Mock method to update prices - in real app would call API"""
-        if self.last_update and (datetime.now() - self.last_update).seconds < 60:
-            return  # Don't update more than once per minute
+    def _update_prices(self, force_update=False):
+        if not force_update and self.last_update and (datetime.now() - self.last_update).seconds < 5 * 60:
+            return  # Don't update more than once per 5 minute
 
-        # Mock data - in real implementation this would come from API
+        try:
+            headers = {
+                'accept': '*/*',
+                'accept-language': 'en-GB,en;q=0.9,fa;q=0.8,en-US;q=0.7',
+                'cache-control': 'no-cache',
+                'origin': 'https://www.tgju.org',
+                'pragma': 'no-cache',
+                'priority': 'u=1, i',
+                'referer': 'https://www.tgju.org/',
+                'sec-ch-ua': '"Chromium";v="134", "Not:A-Brand";v="24", "Google Chrome";v="134"',
+                'sec-ch-ua-mobile': '?0',
+                'sec-ch-ua-platform': '"Windows"',
+                'sec-fetch-dest': 'empty',
+                'sec-fetch-mode': 'cors',
+                'sec-fetch-site': 'same-site',
+                'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+            }
+
+            params = {
+                # 'rev': '41jNfnEKv1ayH5wUAJPLcfmHIAGC7y2kjOotEnaRSOHwcsaGZN5RxZzcmoRl',
+            }
+
+            response = requests.get('https://call4.tgju.org/ajax.json', params=params, headers=headers)
+        except Exception as e:
+            logger.error(e)
+            return None
+
         self.cache = {
-            'USD_SENA': 420_000,  # Example SENA rate
-            'USD_FREE': 580_000,  # Example free market rate
-            'USD_NIMA': 450_000,  # Example NIMA rate
-            'EUR': 620_000,  # Euro
-            'GBP': 730_000,  # British Pound
-            'AED': 158_000,  # UAE Dirham
-            'TRY': 18_000  # Turkish Lira
+            'USD_FREE': int(int(response.json()['current']['price_dollar_rl']['p'].replace(",", "")) / 10),
+            'EUR': int(int(response.json()['current']['price_eur']['p'].replace(",", "")) / 10),
+            'GBP': int(int(response.json()['current']['price_gbp']['p'].replace(",", "")) / 10),
+            'AED': int(int(response.json()['current']['price_aed']['p'].replace(",", "")) / 10),
+            'TRY': int(int(response.json()['current']['price_try']['p'].replace(",", "")) / 10)
         }
         self.last_update = datetime.now()
