@@ -25,5 +25,5 @@ class PriceService(ABC):
         pass
 
     @abstractmethod
-    def get_full_report(self) -> str:
+    def get_full_report(self, force_update=False) -> str:
         pass

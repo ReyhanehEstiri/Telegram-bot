@@ -2,6 +2,8 @@ import logging
 import os
 from typing import List, Optional
 
+from services.dollar_service import DollarService
+from services.gold_service import GoldService
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery
 from telegram.ext import (
     Application,
@@ -12,10 +14,8 @@ from telegram.ext import (
 )
 
 from src.configs.config import CONFIG
-from src.messages.dev_messages import deploy_success_message
-from src.messages.global_messages import startup_message
-from services.dollar_service import DollarService
-from services.gold_service import GoldService
+from src.messages.dev_messages import *
+from src.messages.global_messages import *
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -73,17 +73,38 @@ class TelegramBot:
         )
 
     async def handle_price_callback(self, query: CallbackQuery) -> None:
-        response_text = {
-            "gold": self.gold_service.get_full_report(),
-            "dollar": self.dollar_service.get_full_report(),
-        }.get(query.data, "Invalid option")
-
         keyboard = [
-            [InlineKeyboardButton("بازگشت", callback_data="home")],
+            [InlineKeyboardButton("لغو و بازگشت", callback_data="home")],
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
 
-        await query.edit_message_text(text=response_text, reply_markup=reply_markup)
+        if query.data == "gold":
+            await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
+            response_text = self.gold_service.get_full_report()
+
+        elif query.data == "dollar":
+            await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
+            response_text = self.dollar_service.get_full_report()
+
+        elif query.data.split("_")[0] == "update":
+            value = query.data.split("_")[1]
+            if value == "gold":
+                response_text = self.gold_service.get_full_report(force_update=True)
+            elif value == "dollar":
+                response_text = self.dollar_service.get_full_report(force_update=True)
+
+            await query.answer(text="به‌روزرسانی شد!")
+        else:
+            response_text = invalid_option_message
+
+        keyboard = [
+            [InlineKeyboardButton("بازگشت", callback_data="home"),
+             InlineKeyboardButton("به‌روزرسانی", callback_data=f"update_{query.data}")],
+        ]
+        reply_markup = InlineKeyboardMarkup(keyboard)
+
+        if response_text:
+            await query.edit_message_text(text=response_text, reply_markup=reply_markup)
 
     async def handle_home_callback(self, query: CallbackQuery) -> None:
         keyboard = [
@@ -103,7 +124,7 @@ class TelegramBot:
 
         query_data = query.data.lower()
 
-        if query_data in ['gold', 'dollar']:
+        if query_data in ['gold', 'dollar'] or 'update_' in query_data:
             return await self.handle_price_callback(query)
         elif query_data == 'home':
             return await self.handle_home_callback(query)
