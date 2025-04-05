@@ -1,29 +1,27 @@
 import logging
 import os
 from typing import List, Optional
+from uuid import uuid4
 
 from services.dollar_service import DollarService
+from services.fun_service import FunService
 from services.gold_service import GoldService
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery
+from telegram import (
+    InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery,
+    InlineQueryResultArticle, InputTextMessageContent, Update)
 from telegram.ext import (
     Application,
     ApplicationBuilder,
     CommandHandler,
     ContextTypes,
     CallbackQueryHandler,
+    InlineQueryHandler
 )
 
 from src.configs.config import CONFIG
-
-from src.messages.dev_messages import *
-from src.messages.global_messages import *
-
 from src.messages.dev_messages import deploy_success_message
+from src.messages.global_messages import *
 from src.messages.global_messages import startup_message
-from services.dollar_service import DollarService
-from services.gold_service import GoldService
-from services.fun_service import FunService
-
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -64,6 +62,81 @@ class TelegramBot:
 
         self.app.add_handler(CallbackQueryHandler(self.button_click))
 
+        self.app.add_handler(InlineQueryHandler(self.inline_query_handler))
+
+    async def inline_query_handler(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        query = update.inline_query.query
+
+        if not query or len(query.split(" ")) != 2:
+            return
+
+        if query.split(" ")[0] == 'ToToman':
+            value = query.split(" ")[1]
+            results = [
+                InlineQueryResultArticle(
+                    id=str(uuid4()),
+                    title="تومان",
+                    thumbnail_url="https://upload.wikimedia.org/wikipedia/fr/thumb/2/26/100000_rials_iranian.jpg/500px-100000_rials_iranian.jpg",
+                    description=f"{int(self.dollar_service.get_cprice(symbol='USD_FREE') * float(value)):,} تومان",
+                    input_message_content=InputTextMessageContent(
+                        f"""
+در این لحظه مقدار {value} به دلار برابر است با :
+💶 {int(self.dollar_service.get_cprice(symbol='USD_FREE') * float(value)):,} تومان
+
+برای برگشت به منوی اصلی برروی /start کلیک کنید
+"""
+                    ),
+                ),
+            ]
+        elif query.split(" ")[0] == 'FromToman':
+            value = query.split(" ")[1]
+            results = [
+                InlineQueryResultArticle(
+                    id=str(uuid4()),
+                    title="دلار",
+                    thumbnail_url="https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/US_one_dollar_bill%2C_obverse%2C_series_2009.jpg/330px-US_one_dollar_bill%2C_obverse%2C_series_2009.jpg",
+                    description=f"{round(float(value) / self.dollar_service.get_cprice(symbol='USD_FREE'), 2):,} دلار",
+                    input_message_content=InputTextMessageContent(
+                        f"""
+در این لحظه مقدار {value} به تومان برابر است با :
+💶 {round(float(value) / self.dollar_service.get_cprice(symbol='USD_FREE'), 2):,} دلار
+
+برای برگشت به منوی اصلی برروی /start کلیک کنید
+                        """
+                    ),
+                ),
+                InlineQueryResultArticle(
+                    id=str(uuid4()),
+                    title="یورو",
+                    thumbnail_url="https://blog.iranianxe.com/media/image/2018/02/0-300/83.jpg",
+                    description=f"{round(float(value) / self.dollar_service.get_cprice(symbol='EUR'), 2):,} یورو",
+                    input_message_content=InputTextMessageContent(
+                        f"""
+در این لحظه مقدار {value} به تومان برابر است با :
+💶 {round(float(value) / self.dollar_service.get_cprice(symbol='EUR'), 2):,} یورو
+
+برای برگشت به منوی اصلی برروی /start کلیک کنید
+                        """
+                    ),
+                ),
+                InlineQueryResultArticle(
+                    id=str(uuid4()),
+                    title="پوند",
+                    thumbnail_url="https://kiyanexchange.com/wp-content/uploads/2024/12/%D8%AE%D8%B1%DB%8C%D8%AF-%D9%BE%D9%88%D9%86%D8%AF.jpg",
+                    description=f"{round(float(value) / self.dollar_service.get_cprice(symbol='GBP'), 2):,} پوند",
+                    input_message_content=InputTextMessageContent(
+                        f"""
+در این لحظه مقدار {value} به تومان برابر است با :
+💶 {round(float(value) / self.dollar_service.get_cprice(symbol='GBP'), 2):,} پوند
+
+برای برگشت به منوی اصلی برروی /start کلیک کنید
+                        """
+                    ),
+                ),
+            ]
+
+        await update.inline_query.answer(results, cache_time=300, is_personal=False, )
+
     async def hello(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         """Handle the /hello command."""
         logger.info(f"User {update.effective_user.id} issued /hello command")
@@ -75,6 +148,7 @@ class TelegramBot:
         keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
+            [InlineKeyboardButton("ماشین حساب", callback_data="calculator")],
             [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun")],
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
@@ -82,7 +156,6 @@ class TelegramBot:
         await update.message.reply_text(
             startup_message, reply_markup=reply_markup
         )
-
 
     async def handle_price_callback(self, query: CallbackQuery) -> None:
         keyboard = [
@@ -122,6 +195,7 @@ class TelegramBot:
         keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
+            [InlineKeyboardButton("ماشین حساب", callback_data="calculator")],
             [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun")],
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
@@ -143,7 +217,16 @@ class TelegramBot:
             return await self.handle_home_callback(query)
         elif query_data == 'fun':
             return await self.fun_service.show_fun_menu(query)
-        elif query_data in ['dice', 'football', 'darts','basketball','slot_machine']:
+        elif query_data == 'calculator':
+            keyboard = [
+                [InlineKeyboardButton("دلار به تومان", switch_inline_query_current_chat="ToToman ")],
+                [InlineKeyboardButton("تومان به ارزهای دیگر", switch_inline_query_current_chat="FromToman ")],
+            ]
+            reply_markup = InlineKeyboardMarkup(keyboard)
+            await query.edit_message_text(
+                text="برروی گزینه مورد نظر کلیک کنید و سپس بدون تغییر در عبارت تایپ شده فقط عدد مد نظر خود را وارد کنید.",
+                reply_markup=reply_markup)
+        elif query_data in ['dice', 'football', 'darts', 'basketball', 'slot_machine']:
             return await self.fun_service.handle_fun_game(query)
 
         logger.warning(f"Failed to handle callback query data {query_data}: No handler found")
@@ -174,5 +257,5 @@ class TelegramBot:
             )
         else:
             logger.info("Running app in development mode!")
-            self.app.bot.delete_webhook(drop_pending_updates=False)
+            # self.app.bot.delete_webhook(drop_pending_updates=False)
             self.app.run_polling()
