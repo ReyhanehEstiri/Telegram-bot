@@ -16,6 +16,7 @@ from src.messages.dev_messages import deploy_success_message
 from src.messages.global_messages import startup_message
 from services.dollar_service import DollarService
 from services.gold_service import GoldService
+from services.fun_service import FunService
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -30,6 +31,7 @@ class TelegramBot:
         self.app: Optional[Application] = None
         self.gold_service = GoldService()
         self.dollar_service = DollarService()
+        self.fun_service = FunService()
 
     def initialize(self) -> None:
         """Initialize the Telegram bot application."""
@@ -52,6 +54,7 @@ class TelegramBot:
 
         self.app.add_handler(CommandHandler("hello", self.hello))
         self.app.add_handler(CommandHandler("start", self.start))
+
         self.app.add_handler(CallbackQueryHandler(self.button_click))
 
     async def hello(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -65,12 +68,14 @@ class TelegramBot:
         keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
+            [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun")],
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
 
         await update.message.reply_text(
             startup_message, reply_markup=reply_markup
         )
+
 
     async def handle_price_callback(self, query: CallbackQuery) -> None:
         response_text = {
@@ -89,6 +94,7 @@ class TelegramBot:
         keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
+            [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun")],
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
 
@@ -107,6 +113,10 @@ class TelegramBot:
             return await self.handle_price_callback(query)
         elif query_data == 'home':
             return await self.handle_home_callback(query)
+        elif query_data == 'fun':
+            return await self.fun_service.show_fun_menu(query)
+        elif query_data in ['dice', 'football', 'darts','basketball','slot_machine']:
+            return await self.fun_service.handle_fun_game(query)
 
         logger.warning(f"Failed to handle callback query data {query_data}: No handler found")
 
