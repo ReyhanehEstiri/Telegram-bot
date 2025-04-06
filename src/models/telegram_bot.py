@@ -148,7 +148,7 @@ class TelegramBot:
         keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
-            [InlineKeyboardButton("ماشین حساب", callback_data="calculator")],
+            [InlineKeyboardButton("🧮 ماشین حساب", callback_data="calculator")],
             [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun")],
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
@@ -195,7 +195,7 @@ class TelegramBot:
         keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
-            [InlineKeyboardButton("ماشین حساب", callback_data="calculator")],
+            [InlineKeyboardButton("🧮 ماشین حساب", callback_data="calculator")],
             [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun")],
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)

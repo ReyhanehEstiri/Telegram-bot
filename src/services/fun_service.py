@@ -7,6 +7,7 @@ class FunService:
             [InlineKeyboardButton("⚽️ فوتبال", callback_data="football")],
             [InlineKeyboardButton("🎯 دارت", callback_data="darts")],
             [InlineKeyboardButton("🏀 بسکتبال", callback_data="basketball")],
+            # [InlineKeyboardButton("🎳 بولینگ", callback_data="bowling")],
             [InlineKeyboardButton("🎰 ماشین اسلات", callback_data="slot_machine")],
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
@@ -21,6 +22,7 @@ class FunService:
             "football": "⚽",
             "darts": "🎯",
             "basketball": "🏀",
+            # "bowling": "🎳",
             "slot_machine": "🎰",
         }
 
@@ -28,6 +30,12 @@ class FunService:
 
         if emoji:
             await query.message.chat.send_dice(emoji=emoji)
+
+            keyboard = [
+                [InlineKeyboardButton("بازگشت", callback_data="fun")]
+            ]
+            reply_markup = InlineKeyboardMarkup(keyboard)
+            await query.message.chat.send_message("بازگشت به صفحه سرگرمی",reply_markup=reply_markup)
         else:
             await query.message.chat.send_message("Error")
 
