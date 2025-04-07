@@ -6,6 +6,7 @@ from uuid import uuid4
 from services.dollar_service import DollarService
 from services.fun_service import FunService
 from services.gold_service import GoldService
+
 from telegram import (
     InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery,
     InlineQueryResultArticle, InputTextMessageContent, Update)
@@ -148,8 +149,10 @@ class TelegramBot:
         keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
-            [InlineKeyboardButton("🧮 ماشین حساب", callback_data="calculator")],
+            [InlineKeyboardButton("🧮 تبدیل واحدهای ارزی", callback_data="calculator")],
             [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun")],
+            [InlineKeyboardButton("ℹ️ درباره ما", callback_data="about")],
+
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
 
@@ -195,8 +198,9 @@ class TelegramBot:
         keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
-            [InlineKeyboardButton("🧮 ماشین حساب", callback_data="calculator")],
+            [InlineKeyboardButton("🧮 تبدیل واحدهای ارزی", callback_data="calculator")],
             [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun")],
+            [InlineKeyboardButton("ℹ️درباره ما ", callback_data="about")],
         ]
         reply_markup = InlineKeyboardMarkup(keyboard)
 
@@ -217,10 +221,13 @@ class TelegramBot:
             return await self.handle_home_callback(query)
         elif query_data == 'fun':
             return await self.fun_service.show_fun_menu(query)
+        elif query_data == 'about':
+            return await self.show_about_menu(query)
         elif query_data == 'calculator':
             keyboard = [
                 [InlineKeyboardButton("دلار به تومان", switch_inline_query_current_chat="ToToman ")],
                 [InlineKeyboardButton("تومان به ارزهای دیگر", switch_inline_query_current_chat="FromToman ")],
+                [InlineKeyboardButton("بازگشت", callback_data="home")],
             ]
             reply_markup = InlineKeyboardMarkup(keyboard)
             await query.edit_message_text(
@@ -228,6 +235,11 @@ class TelegramBot:
                 reply_markup=reply_markup)
         elif query_data in ['dice', 'football', 'darts', 'basketball', 'slot_machine']:
             return await self.fun_service.handle_fun_game(query)
+
+        elif query_data == "change_language":
+            return await self.show_language_menu(query)
+        elif query_data.startswith("lang_"):
+            return await self.set_language(update, context)
 
         logger.warning(f"Failed to handle callback query data {query_data}: No handler found")
 
@@ -241,6 +253,24 @@ class TelegramBot:
                 logger.info(f"Startup message sent to admin {admin_id}")
             except Exception as e:
                 logger.error(f"Failed to send startup message to admin {admin_id}: {e}")
+
+    async def show_about_menu(self, query: CallbackQuery) -> None:
+        """Show the about section with GitHub link and support message."""
+        keyboard = [
+            [InlineKeyboardButton("رفتن به GitHub", url="https://github.com/ReyhanehEstiri/Telegram-bot")],
+            [InlineKeyboardButton("بازگشت", callback_data="home")],
+        ]
+        reply_markup = InlineKeyboardMarkup(keyboard)
+
+        text = """
+        🤖 کد منبع این بات در گیت‌هاب در دسترس عموم قرار دارد.
+
+        ✨ در صورتی که این ابزار برای شما مفید بوده است، خوشحال می‌شویم با دادن ⭐ به پروژه، از ادامه مسیر توسعه آن حمایت فرمایید.
+
+        🙏 با سپاس از همراهی شما 💙
+        """
+
+        await query.edit_message_text(text=text, reply_markup=reply_markup)
 
     def run(self) -> None:
         """Run the bot."""
