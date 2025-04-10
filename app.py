@@ -2,8 +2,8 @@ import logging
 
 from dotenv import load_dotenv
 
-from configs.config import CONFIG
-from models.telegram_bot import TelegramBot
+from src.configs.config import CONFIG
+from src.models.telegram_bot import TelegramBot
 
 load_dotenv()
 

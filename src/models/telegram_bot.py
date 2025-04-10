@@ -3,9 +3,9 @@ import os
 from typing import List, Optional
 from uuid import uuid4
 
-from services.dollar_service import DollarService
-from services.fun_service import FunService
-from services.gold_service import GoldService
+from src.services.dollar_service import DollarService
+from src.services.fun_service import FunService
+from src.services.gold_service import GoldService
 
 from telegram import (
     InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery,
