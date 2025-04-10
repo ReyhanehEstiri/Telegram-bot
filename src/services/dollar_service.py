@@ -18,7 +18,13 @@ class DollarService(PriceService):
 
     def __init__(self):
         self.last_update = None
-        self.cache = {}
+        self.cache = {
+            'USD_FREE': 'NaN',
+            'EUR': 'NaN',
+            'GBP': 'NaN',
+            'AED': 'NaN',
+            'TRY': 'NaN'
+        }
 
     def get_cprice(self, symbol: str = None) -> float:
         """
@@ -97,7 +103,7 @@ class DollarService(PriceService):
                 # 'rev': '41jNfnEKv1ayH5wUAJPLcfmHIAGC7y2kjOotEnaRSOHwcsaGZN5RxZzcmoRl',
             }
 
-            response = requests.get('https://call4.tgju.org/ajax.json', params=params, headers=headers)
+            response = requests.get('https://twilight-voice-a325.ghanbarimatin6.workers.dev/', params=params, headers=headers)
         except Exception as e:
             logger.error(e)
             return None

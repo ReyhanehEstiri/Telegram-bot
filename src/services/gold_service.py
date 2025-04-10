@@ -18,7 +18,16 @@ class GoldService(PriceService):
 
     def __init__(self):
         self.last_update = None
-        self.cache = {}
+        self.cache = {
+            'GOLD_OUNCE': 'NaN',
+            'GOLD_18K': 'NaN',
+            'GOLD_24K':'NaN',
+            'COIN_FULL_EMAMI': 'NaN',
+            'COIN_FULL_BAHAR':'NaN',
+            'COIN_HALF': 'NaN',
+            'COIN_QUARTER': 'NaN',
+            'COIN_GRAM': 'NaN'
+        }
 
     def get_cprice(self, symbol: str = None) -> float:
         """
@@ -107,7 +116,12 @@ class GoldService(PriceService):
                 # 'rev': '41jNfnEKv1ayH5wUAJPLcfmHIAGC7y2kjOotEnaRSOHwcsaGZN5RxZzcmoRl',
             }
 
-            response = requests.get('https://call4.tgju.org/ajax.json', params=params, headers=headers)
+            proxies = {
+                "http": "http://178.252.177.32:3128",
+                "https": "http://178.252.177.32:3128",
+            }
+
+            response = requests.get('https://twilight-voice-a325.ghanbarimatin6.workers.dev/', params=params, headers=headers, proxies=proxies)
         except Exception as e:
             logger.error(e)
             return None
