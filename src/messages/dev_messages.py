@@ -6,3 +6,7 @@ deploy_success_message = f"""
 
 {bot_tag}
 """
+
+new_support_message = f"""
+یک پیام جدید در پشتیبانی ربات دریافت کردید
+"""
