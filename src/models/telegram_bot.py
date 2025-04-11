@@ -6,6 +6,7 @@ from uuid import uuid4
 from src.services.dollar_service import DollarService
 from src.services.crypto_service import CryptoService
 from src.services.fun_service import FunService
+from src.services.news_service import NewsService
 from src.services.gold_service import GoldService
 
 from telegram import (
@@ -60,6 +61,7 @@ class TelegramBot:
         self.dollar_service = DollarService()
         self.crypto_service = CryptoService()
         self.fun_service = FunService()
+        self.news_service = NewsService()
 
     def initialize(self) -> None:
         """Initialize the Telegram bot application."""
@@ -256,6 +258,12 @@ class TelegramBot:
         elif query_data == 'home':
             user_repo.set_user_step(user_id=user_id, step='home')
             return await self.handle_home_callback(query)
+
+        elif query_data == 'news':
+            reply_markup = InlineKeyboardMarkup(cancel_back_keyboard)
+            await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
+            user_repo.set_user_step(user_id=user_id, step='news')
+            return await self.news_service.show_news(query)
 
         elif query_data == 'fun':
             user_repo.set_user_step(user_id=user_id, step='fun_menu')

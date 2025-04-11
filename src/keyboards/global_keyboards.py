@@ -4,8 +4,9 @@ main_menu_keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
             [InlineKeyboardButton("💹 قیمت رمزارز", callback_data="crypto")],
-            [InlineKeyboardButton("🧮 محاسبه", callback_data="calculator"), InlineKeyboardButton("🎲 سرگرمی", callback_data="fun")],
-            [InlineKeyboardButton("📮 پشتیبانی", callback_data="support"), InlineKeyboardButton("✔️ درباره ما", callback_data="about")],
+            [InlineKeyboardButton("🧮 محاسبه", callback_data="calculator"), InlineKeyboardButton("🗞 اخبار اقتصادی", callback_data="news")],
+            [InlineKeyboardButton("📮 پشتیبانی", callback_data="support")],
+            [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun"), InlineKeyboardButton("✔️ درباره ما", callback_data="about")],
         ]
 
 price_show_keyboard = lambda query_data: [

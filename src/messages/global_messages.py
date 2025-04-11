@@ -146,3 +146,5 @@ undefined_message = f"""
 
 {bot_tag}
 """
+
+no_news_found_message = "هیچ خبری یافت نشد."
