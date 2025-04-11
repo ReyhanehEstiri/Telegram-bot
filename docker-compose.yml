@@ -1,0 +1,11 @@
+name: telegram-bot
+
+services:
+  app:
+    build: .
+    container_name: telegram-bot-app
+    restart: unless-stopped
+    # ports:
+    # - "8443:8443"
+    volumes:
+      - .:/usr/src/app
