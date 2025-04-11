@@ -48,7 +48,7 @@ class NewsService():
 
         try:
             logger.info("Fetching news RSS feed...")
-            response = requests.get("https://www.tasnimnews.com/fa/rss/feed/0/0/7", timeout=10)
+            response = requests.get("https://purple-leaf-97f4.ghanbarimatin6.workers.dev/", timeout=10)
             response.encoding = 'utf-8'
             root = ET.fromstring(response.text)
 
