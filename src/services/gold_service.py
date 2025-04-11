@@ -96,13 +96,8 @@ class GoldService(PriceService):
                 # 'rev': '41jNfnEKv1ayH5wUAJPLcfmHIAGC7y2kjOotEnaRSOHwcsaGZN5RxZzcmoRl',
             }
 
-            proxies = {
-                "http": "http://178.252.177.32:3128",
-                "https": "http://178.252.177.32:3128",
-            }
-
             logger.info("sending request to https://twilight-voice-a325.ghanbarimatin6.workers.dev/")
-            response = requests.get('https://twilight-voice-a325.ghanbarimatin6.workers.dev/', params=params, headers=headers, proxies=proxies)
+            response = requests.get('https://twilight-voice-a325.ghanbarimatin6.workers.dev/', params=params, headers=headers)
         except Exception as e:
             logger.error(e)
             return None

@@ -54,7 +54,7 @@ class DollarService(PriceService):
         """
         try:
             self._update_prices(force_update)
-            return dollar_report(self.cache, self.last_update).strip()
+            return dollar_price_report(self.cache, self.last_update).strip()
         except Exception as e:
             logger.error(e)
             return get_data_failed_message.strip()

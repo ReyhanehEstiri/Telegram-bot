@@ -89,7 +89,7 @@ gold_price_report =lambda cache, last_update: f"""
 {bot_tag}
 """
 
-dollar_report = lambda cache, last_update: f"""
+dollar_price_report = lambda cache, last_update: f"""
 💵 قیمت لحظه‌ای ارز
 
 🔹 قیمت دلار در بازار ایران:
