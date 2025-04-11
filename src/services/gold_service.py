@@ -5,6 +5,7 @@ from typing import final
 import requests
 
 from .price_service import PriceService
+from src.messages.global_messages import *
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ class GoldService(PriceService):
         self._update_prices()
 
         if symbol not in self.cache:
-            raise PriceServiceError(f"Unsupported gold product symbol: {symbol}")
+            raise Exception(f"Unsupported gold product symbol: {symbol}")
 
         return self.cache[symbol]
 
@@ -62,33 +63,12 @@ class GoldService(PriceService):
         """
         Returns a formatted report of all gold prices in Persian/English
         """
-        self._update_prices(force_update)
-
-        report = f"""
-💰 قیمت لحظه‌ای طلا
-
-🔹 قیمت طلا در بازار جهانی:
-🔸 قیمت هر اونس طلا: ${self.cache['GOLD_OUNCE']:,}
-
-🔹 قیمت طلا در ایران:
-🔸 قیمت هر گرم طلای 18 عیار: {self.cache['GOLD_18K']:,} تومان
-🔸 قیمت هر گرم طلای 24 عیار: {self.cache['GOLD_24K']:,} تومان
-🔸 قیمت سکه تمام امامی: {self.cache['COIN_FULL_EMAMI']:,} تومان
-🔸 قیمت سکه تمام بهار آزادی: {self.cache['COIN_FULL_BAHAR']:,} تومان
-🔸 قیمت نیم‌سکه: {self.cache['COIN_HALF']:,} تومان
-🔸 قیمت ربع‌سکه: {self.cache['COIN_QUARTER']:,} تومان
-🔸 قیمت سکه گرمی: {self.cache['COIN_GRAM']:,} تومان
-
-🕒 آخرین بروزرسانی:
-{self.last_update}
-
-🔹 نکات مهم:
-🔸 قیمت‌ها به‌طور لحظه‌ای و بر اساس شرایط بازار تغییر می‌کنند
-🔸 قیمت‌ها شامل هزینه‌های ساخت طلا و سود کارگاه‌ها می‌باشند
-
-📊 توصیه: قبل از هر خرید و فروش، از تغییرات لحظه‌ای قیمت‌ها مطمئن شوید
-"""
-        return report.strip()
+        try:
+            self._update_prices(force_update)
+            return gold_price_report(self.cache, self.last_update).strip()
+        except Exception as e:
+            logger.error(e)
+            return get_data_failed_message.strip()
 
     def _update_prices(self, force_update=False):
         if not force_update and self.last_update and (datetime.now() - self.last_update).seconds < 5 * 60:
@@ -121,6 +101,7 @@ class GoldService(PriceService):
                 "https": "http://178.252.177.32:3128",
             }
 
+            logger.info("sending request to https://twilight-voice-a325.ghanbarimatin6.workers.dev/")
             response = requests.get('https://twilight-voice-a325.ghanbarimatin6.workers.dev/', params=params, headers=headers, proxies=proxies)
         except Exception as e:
             logger.error(e)

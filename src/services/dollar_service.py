@@ -5,6 +5,7 @@ from typing import final
 import requests
 
 from .price_service import PriceService
+from src.messages.global_messages import *
 
 logger = logging.getLogger(__name__)
 
@@ -40,12 +41,10 @@ class DollarService(PriceService):
         Raises:
             PriceServiceError: If symbol not found or API error
         """
-        # In a real implementation, this would fetch from an API
-        # Here we use mock data that would be updated regularly
         self._update_prices()
 
         if symbol not in self.cache:
-            raise PriceServiceError(f"Unsupported currency symbol: {symbol}")
+            raise Exception(f"Unsupported currency symbol: {symbol}")
 
         return self.cache[symbol]
 
@@ -53,29 +52,13 @@ class DollarService(PriceService):
         """
         Returns a formatted report of all currency prices in Persian/English
         """
-        self._update_prices(force_update)
-        report = f"""
-💵 قیمت لحظه‌ای ارز
+        try:
+            self._update_prices(force_update)
+            return dollar_report(self.cache, self.last_update).strip()
+        except Exception as e:
+            logger.error(e)
+            return get_data_failed_message.strip()
 
-🔹 قیمت دلار در بازار ایران:
-🔸 قیمت دلار (بازار آزاد): {self.cache['USD_FREE']:,} تومان
-
-🔹 قیمت سایر ارزها:
-🔸 قیمت یورو: {self.cache['EUR']:,} تومان
-🔸 قیمت پوند انگلیس: {self.cache['GBP']:,} تومان
-🔸 قیمت درهم امارات: {self.cache['AED']:,} تومان
-🔸 قیمت لیر ترکیه: {self.cache['TRY']:,} تومان
-
-🕒 آخرین بروزرسانی:
-{self.last_update}
-
-🔹 نکات مهم:
-🔸 قیمت‌ها ممکن است هر لحظه تغییر کنند
-🔸 برای دریافت دقیق‌ترین قیمت‌ها، از منابع معتبر استفاده کنید
-
-📊 توصیه: پیش از هر خرید و فروش، از قیمت‌های لحظه‌ای مطمئن شوید
-        """
-        return report.strip()
 
     def _update_prices(self, force_update=False):
         if not force_update and self.last_update and (datetime.now() - self.last_update).seconds < 5 * 60:
@@ -103,6 +86,7 @@ class DollarService(PriceService):
                 # 'rev': '41jNfnEKv1ayH5wUAJPLcfmHIAGC7y2kjOotEnaRSOHwcsaGZN5RxZzcmoRl',
             }
 
+            logger.info("sending request to https://twilight-voice-a325.ghanbarimatin6.workers.dev/")
             response = requests.get('https://twilight-voice-a325.ghanbarimatin6.workers.dev/', params=params, headers=headers)
         except Exception as e:
             logger.error(e)
