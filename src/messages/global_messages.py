@@ -111,6 +111,28 @@ dollar_price_report = lambda cache, last_update: f"""
 {bot_tag}
 """
 
+crypto_price_report = lambda cache, last_update: f"""
+💹 قیمت لحظه‌ای رمز ارزها
+
+🔹 قیمت بیت‌کوین (BTC):
+🔸 قیمت بیت‌کوین: {cache['BTC']:,} دلار
+
+🔹 قیمت اتریوم (ETH):
+🔸 قیمت اتریوم: {cache['ETH']:,} دلار
+
+🔹 قیمت سایر رمز ارزها:
+🔸 قیمت لایت‌کوین (LTC): {cache['LTC']:,} دلار
+🔸 قیمت دوج‌کوین (DOGE): {cache['DOGE']:,} دلار
+
+🔄 آخرین بروزرسانی:
+📅 {jdatetime.datetime.fromgregorian(datetime=last_update.astimezone(ZoneInfo("Asia/Tehran"))).strftime('%Y-%m-%d')}
+🕔 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%H:%M:%S')}
+
+📊 توصیه: پیش از هر خرید و فروش، از قیمت‌های لحظه‌ای مطمئن شوید
+
+{bot_tag}
+"""
+
 support_sent_message = f"""
 پیام شما برای پشتیبانی ربات ارسال شد.
 از مشارکت شما ممنونیم!
