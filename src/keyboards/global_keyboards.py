@@ -23,7 +23,7 @@ back_to_calculator_keyboard = [
         ]
 
 back_to_calculator_new_message_keyboard = [
-            [InlineKeyboardButton("بازگشت", callback_data="calculator_new_msg")],
+            [InlineKeyboardButton("ربات گلدسینک", url="t.me/goldsync_bot?start=price_inline")],
         ]
 
 back_keyboard = [

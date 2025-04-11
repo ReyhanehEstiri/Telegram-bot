@@ -193,7 +193,10 @@ class TelegramBot:
     async def button_click(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         """Handle inline keyboard button clicks."""
         query = update.callback_query
-        await query.message.chat.send_action("typing")
+        try:
+            await query.message.chat.send_action("typing")
+        except:
+            pass
 
         logger.info(f"User {query.from_user.id} clicked button: {query.data}")
 
@@ -211,7 +214,7 @@ class TelegramBot:
             return  await query.edit_message_text(text=support_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
         elif query_data == 'calculator':
             await query.edit_message_text(text=calculator_message, reply_markup=InlineKeyboardMarkup(calculator_keyboard))
-        elif query_data == 'calculator_new_msg':
+        elif query_data == 'goldsyncbot':
             await query.message.chat.send_message(text=calculator_message, reply_markup=InlineKeyboardMarkup(calculator_keyboard))
         elif query_data in ['dice', 'football', 'darts', 'basketball', 'bowling', 'slot_machine']:
             return await self.fun_service.handle_fun_game(query)
