@@ -93,10 +93,11 @@ class DollarService(PriceService):
             return None
 
         self.cache = {
-            'USD_FREE': int(int(response.json()['current']['price_dollar_rl']['p'].replace(",", "")) / 10),
-            'EUR': int(int(response.json()['current']['price_eur']['p'].replace(",", "")) / 10),
-            'GBP': int(int(response.json()['current']['price_gbp']['p'].replace(",", "")) / 10),
-            'AED': int(int(response.json()['current']['price_aed']['p'].replace(",", "")) / 10),
-            'TRY': int(int(response.json()['current']['price_try']['p'].replace(",", "")) / 10)
+            'USD_FREE': round(int(response.json()['current']['price_dollar_rl']['p'].replace(",", "")) / 10, 2),
+            'EUR': round(int(response.json()['current']['price_eur']['p'].replace(",", "")) / 10, 2),
+            'GBP': round(int(response.json()['current']['price_gbp']['p'].replace(",", "")) / 10, 2),
+            'AED': round(int(response.json()['current']['price_aed']['p'].replace(",", "")) / 10, 2),
+            'TRY': round(int(response.json()['current']['price_try']['p'].replace(",", "")) / 10, 2)
         }
+
         self.last_update = datetime.now()
