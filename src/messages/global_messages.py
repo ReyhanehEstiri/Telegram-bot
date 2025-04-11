@@ -109,4 +109,3 @@ dollar_report = lambda cache, last_update: f"""
 
 {bot_tag}
 """
-        
