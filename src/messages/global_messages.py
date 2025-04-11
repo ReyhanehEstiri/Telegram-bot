@@ -54,7 +54,7 @@ calculator_message = f"""
 """
 
 support_message = f"""
-به زودی ...
+لطفا مشکل، پیشنهاد، انتقاد و ... را در یک پیام نوشته و برای ربات ارسال کنید تا به ادمین مربوطه اطلاع داده شود.
 
 {bot_tag}
 """
@@ -106,6 +106,13 @@ dollar_price_report = lambda cache, last_update: f"""
 🕔 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%H:%M:%S')}
 
 📊 توصیه: پیش از هر خرید و فروش، از قیمت‌های لحظه‌ای مطمئن شوید
+
+{bot_tag}
+"""
+
+support_sent_message = f"""
+پیام شما برای پشتیبانی ربات ارسال شد.
+از مشارکت شما ممنونیم!
 
 {bot_tag}
 """
