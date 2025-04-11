@@ -183,8 +183,8 @@ class TelegramBot:
                     await update.message.forward(admin_id)
                     await update.message.delete()
                     await update.message.from_user.send_message(text=support_sent_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
-                except:
-                    pass
+                except Exception as e:
+                    logger.error(e)
 
             
 
