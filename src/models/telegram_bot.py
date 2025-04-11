@@ -186,6 +186,10 @@ class TelegramBot:
 
             await update.message.delete()
             await update.message.from_user.send_message(text=support_sent_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
+        else:
+            await update.message.from_user.send_message(text=undefined_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
+
+
 
     async def handle_price_callback(self, query: CallbackQuery) -> None:
         reply_markup = InlineKeyboardMarkup(cancel_back_keyboard)
