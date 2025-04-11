@@ -55,7 +55,7 @@ calculator_message = f"""
 """
 
 support_message = f"""
-به زودی ...
+لطفا مشکل، پیشنهاد، انتقاد و ... را در یک پیام نوشته و برای ربات ارسال کنید تا به ادمین مربوطه اطلاع داده شود.
 
 {bot_tag}
 """
@@ -107,6 +107,42 @@ dollar_price_report = lambda cache, last_update: f"""
 🕔 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%H:%M:%S')}
 
 📊 توصیه: پیش از هر خرید و فروش، از قیمت‌های لحظه‌ای مطمئن شوید
+
+{bot_tag}
+"""
+
+crypto_price_report = lambda cache, last_update: f"""
+💹 قیمت لحظه‌ای رمز ارزها
+
+🔹 قیمت بیت‌کوین (BTC):
+🔸 قیمت بیت‌کوین: {cache['BTC']:,} دلار
+
+🔹 قیمت اتریوم (ETH):
+🔸 قیمت اتریوم: {cache['ETH']:,} دلار
+
+🔹 قیمت سایر رمز ارزها:
+🔸 قیمت لایت‌کوین (LTC): {cache['LTC']:,} دلار
+🔸 قیمت دوج‌کوین (DOGE): {cache['DOGE']:,} دلار
+
+🔄 آخرین بروزرسانی:
+📅 {jdatetime.datetime.fromgregorian(datetime=last_update.astimezone(ZoneInfo("Asia/Tehran"))).strftime('%Y-%m-%d')}
+🕔 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%H:%M:%S')}
+
+📊 توصیه: پیش از هر خرید و فروش، از قیمت‌های لحظه‌ای مطمئن شوید
+
+{bot_tag}
+"""
+
+support_sent_message = f"""
+پیام شما برای پشتیبانی ربات ارسال شد.
+از مشارکت شما ممنونیم!
+
+{bot_tag}
+"""
+
+undefined_message = f"""
+متاسفانه منظور از این پیام رو متوجه نشدم.
+لطفا از کلید های تعریف شده ربات استفاده کنید.
 
 {bot_tag}
 """

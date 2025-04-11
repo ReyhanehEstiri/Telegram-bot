@@ -4,6 +4,7 @@ from typing import List, Optional
 from uuid import uuid4
 
 from src.services.dollar_service import DollarService
+from src.services.crypto_service import CryptoService
 from src.services.fun_service import FunService
 from src.services.gold_service import GoldService
 
@@ -16,17 +17,37 @@ from telegram.ext import (
     CommandHandler,
     ContextTypes,
     CallbackQueryHandler,
-    InlineQueryHandler
+    InlineQueryHandler,
+    MessageHandler,
+    filters
 )
 
 from src.configs.config import CONFIG
-from src.messages.dev_messages import deploy_success_message
+from src.messages.dev_messages import *
 from src.messages.global_messages import *
 from src.keyboards.global_keyboards import *
+from src.data.user_repo import UserRepository
+from functools import wraps
 
 # Configure logging
 logger = logging.getLogger(__name__)
 
+user_repo = UserRepository()
+
+def user_tracking_middleware(func):
+    @wraps(func)
+    async def wrapper(update: Update, context: ContextTypes.DEFAULT_TYPE, *args, **kwargs):
+        try:
+            user = update.effective_user
+            if user:
+                try:
+                    user_repo.add_or_update_user(user, context.bot)
+                except Exception as e:
+                    print(f"[!] Failed to track user {user.id}: {e}")
+            return await func(update, context, *args, **kwargs)
+        except:
+            pass
+    return wrapper
 
 class TelegramBot:
     def __init__(self) -> None:
@@ -37,6 +58,7 @@ class TelegramBot:
         self.app: Optional[Application] = None
         self.gold_service = GoldService()
         self.dollar_service = DollarService()
+        self.crypto_service = CryptoService()
         self.fun_service = FunService()
 
     def initialize(self) -> None:
@@ -58,12 +80,11 @@ class TelegramBot:
         if not self.app:
             raise RuntimeError("Application not initialized")
 
-        self.app.add_handler(CommandHandler("hello", self.hello))
-        self.app.add_handler(CommandHandler("start", self.start))
+        self.app.add_handler(CommandHandler("start", user_tracking_middleware(self.start)))
+        self.app.add_handler(CallbackQueryHandler(user_tracking_middleware(self.button_click)))
+        self.app.add_handler(InlineQueryHandler(user_tracking_middleware(self.inline_query_handler)))
 
-        self.app.add_handler(CallbackQueryHandler(self.button_click))
-
-        self.app.add_handler(InlineQueryHandler(self.inline_query_handler))
+        self.app.add_handler(MessageHandler(filters.TEXT, user_tracking_middleware(self.handle_text_message)))
 
     async def inline_query_handler(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         query = update.inline_query.query
@@ -144,11 +165,6 @@ class TelegramBot:
 
         await update.inline_query.answer(results, cache_time=300, is_personal=False, )
 
-    async def hello(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-        """Handle the /hello command."""
-        logger.info(f"User {update.effective_user.id} issued /hello command")
-        await update.message.reply_text(f"Hello {update.effective_user.first_name}")
-
     async def start(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         """Handle the /start command with an inline keyboard."""
         logger.info(f"User {update.effective_user.id} issued /start command")
@@ -157,6 +173,30 @@ class TelegramBot:
         await update.message.reply_text(
             startup_message, reply_markup=reply_markup
         )
+
+    async def handle_text_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        step = user_repo.get_user_step(update.effective_user.id)
+
+        if step == 'support':
+            step = user_repo.set_user_step(update.effective_user.id, step='support-sent')
+            for admin_id in self.bot_admins:
+                try:
+                    await self.app.bot.send_message(chat_id=admin_id, text=new_support_message)
+                    await update.message.forward(admin_id)
+                except Exception as e:
+                    logger.error(e)
+
+            await update.message.delete()
+            await update.message.from_user.send_message(text=support_sent_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
+        else:
+            pass
+            # try:
+            #     await update.message.forward(self.bot_admins[0])
+            # except:
+            #     pass
+            # await update.message.from_user.send_message(text=undefined_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
+
+
 
     async def handle_price_callback(self, query: CallbackQuery) -> None:
         reply_markup = InlineKeyboardMarkup(cancel_back_keyboard)
@@ -169,12 +209,18 @@ class TelegramBot:
             await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
             response_text = self.dollar_service.get_full_report()
 
+        elif query.data == "crypto":
+            await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
+            response_text = self.crypto_service.get_full_report()
+
         elif query.data.split("_")[0] == "update":
             value = query.data.split("_")[1]
             if value == "gold":
                 response_text = self.gold_service.get_full_report(force_update=True)
             elif value == "dollar":
                 response_text = self.dollar_service.get_full_report(force_update=True)
+            elif value == "crypto":
+                response_text = self.crypto_service.get_full_report(force_update=True)
 
             await query.answer(updated_message)
         else:
@@ -201,27 +247,48 @@ class TelegramBot:
         logger.info(f"User {query.from_user.id} clicked button: {query.data}")
 
         query_data = query.data.lower()
+        user_id = query.from_user.id
 
-        if query_data in ['gold', 'dollar'] or 'update_' in query_data:
+        if query_data in ['gold', 'dollar', 'crypto'] or 'update_' in query_data:
+            user_repo.set_user_step(user_id=user_id, step='price')
             return await self.handle_price_callback(query)
+
         elif query_data == 'home':
+            user_repo.set_user_step(user_id=user_id, step='home')
             return await self.handle_home_callback(query)
+
         elif query_data == 'fun':
+            user_repo.set_user_step(user_id=user_id, step='fun_menu')
             return await self.fun_service.show_fun_menu(query)
+
         elif query_data == 'about':
+            user_repo.set_user_step(user_id=user_id, step='about')
             return await self.show_about_menu(query)
+
         elif query_data == 'support':
-            return  await query.edit_message_text(text=support_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
+            user_repo.set_user_step(user_id=user_id, step='support')
+            return await query.edit_message_text(text=support_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
+
         elif query_data == 'calculator':
+            user_repo.set_user_step(user_id=user_id, step='calculator')
             await query.edit_message_text(text=calculator_message, reply_markup=InlineKeyboardMarkup(calculator_keyboard))
+
         elif query_data == 'goldsyncbot':
+            user_repo.set_user_step(user_id=user_id, step='goldsyncbot')  # treat like calculator
             await query.message.chat.send_message(text=calculator_message, reply_markup=InlineKeyboardMarkup(calculator_keyboard))
+
         elif query_data in ['dice', 'football', 'darts', 'basketball', 'bowling', 'slot_machine']:
+            user_repo.set_user_step(user_id=user_id, step='fun_game')
             return await self.fun_service.handle_fun_game(query)
+
         elif query_data == "change_language":
+            user_repo.set_user_step(user_id=user_id, step='language_menu')
             return await self.show_language_menu(query)
+
         elif query_data.startswith("lang_"):
+            user_repo.set_user_step(user_id=user_id, step='language_selected')
             return await self.set_language(update, context)
+
 
         logger.warning(f"Failed to handle callback query data {query_data}: No handler found")
 
