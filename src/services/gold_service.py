@@ -103,13 +103,13 @@ class GoldService(PriceService):
             return None
 
         self.cache = {
-            'GOLD_OUNCE': float(response.json()['current']['ons']['p'].replace(",", "")) / 10,
-            'GOLD_18K': int(int(response.json()['current']['geram18']['p'].replace(",", "")) / 10),
-            'GOLD_24K': int(int(response.json()['current']['geram24']['p'].replace(",", "")) / 10),
-            'COIN_FULL_EMAMI': int(int(response.json()['current']['sekee']['p'].replace(",", "")) / 10),
-            'COIN_FULL_BAHAR': int(int(response.json()['current']['sekeb']['p'].replace(",", "")) / 10),
-            'COIN_HALF': int(int(response.json()['current']['nim']['p'].replace(",", "")) / 10),
-            'COIN_QUARTER': int(int(response.json()['current']['rob']['p'].replace(",", "")) / 10),
-            'COIN_GRAM': int(int(response.json()['current']['gerami']['p'].replace(",", "")) / 10)
+            'GOLD_OUNCE': round(float(response.json()['current']['ons']['p'].replace(",", "")) / 10, 2),
+            'GOLD_18K': round(float(response.json()['current']['geram18']['p'].replace(",", "")) / 10, 2),
+            'GOLD_24K': round(float(response.json()['current']['geram24']['p'].replace(",", "")) / 10, 2),
+            'COIN_FULL_EMAMI': round(float(response.json()['current']['sekee']['p'].replace(",", "")) / 10, 2),
+            'COIN_FULL_BAHAR': round(float(response.json()['current']['sekeb']['p'].replace(",", "")) / 10, 2),
+            'COIN_HALF': round(float(response.json()['current']['nim']['p'].replace(",", "")) / 10, 2),
+            'COIN_QUARTER': round(float(response.json()['current']['rob']['p'].replace(",", "")) / 10, 2),
+            'COIN_GRAM': round(float(response.json()['current']['gerami']['p'].replace(",", "")) / 10, 2)
         }
         self.last_update = datetime.now()
