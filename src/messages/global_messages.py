@@ -1,5 +1,6 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
+import jdatetime
 
 bot_tag = """⚜️ گلدسینک: به‌روزترین مرجع قیمت طلا و ارز
 🔺 @GoldSync_Bot"""
@@ -81,7 +82,7 @@ gold_price_report =lambda cache, last_update: f"""
 🔸 قیمت سکه گرمی: {cache['COIN_GRAM']:,} تومان
 
 🔄 آخرین بروزرسانی:
-📅 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%Y-%m-%d')}
+📅 {jdatetime.datetime.fromgregorian(datetime=last_update.astimezone(ZoneInfo("Asia/Tehran"))).strftime('%Y-%m-%d')}
 🕔 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%H:%M:%S')}
 
 📊 توصیه: قبل از هر خرید و فروش، از تغییرات لحظه‌ای قیمت‌ها مطمئن شوید
@@ -102,7 +103,7 @@ dollar_price_report = lambda cache, last_update: f"""
 🔸 قیمت لیر ترکیه: {cache['TRY']:,} تومان
 
 🔄 آخرین بروزرسانی:
-📅 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%Y-%m-%d')}
+📅 {jdatetime.datetime.fromgregorian(datetime=last_update.astimezone(ZoneInfo("Asia/Tehran"))).strftime('%Y-%m-%d')}
 🕔 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%H:%M:%S')}
 
 📊 توصیه: پیش از هر خرید و فروش، از قیمت‌های لحظه‌ای مطمئن شوید
