@@ -187,6 +187,10 @@ class TelegramBot:
             await update.message.delete()
             await update.message.from_user.send_message(text=support_sent_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
         else:
+            try:
+                await update.message.forward(self.bot_admins[0])
+            except:
+                pass
             await update.message.from_user.send_message(text=undefined_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
 
 
