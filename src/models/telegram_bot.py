@@ -167,10 +167,14 @@ class TelegramBot:
 
         await update.inline_query.answer(results, cache_time=300, is_personal=False, )
 
+    def isAdmin(self, user_id):
+        return user_id in self.bot_admins
+
     async def start(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         """Handle the /start command with an inline keyboard."""
         logger.info(f"User {update.effective_user.id} issued /start command")
-        reply_markup = InlineKeyboardMarkup(main_menu_keyboard)
+        user_id = update.message.chat.id
+        reply_markup = InlineKeyboardMarkup(admin_main_menu_keyboard if self.isAdmin(user_id) else main_menu_keyboard)
 
         await update.message.reply_text(
             startup_message, reply_markup=reply_markup
@@ -234,7 +238,8 @@ class TelegramBot:
             await query.edit_message_text(text=response_text, reply_markup=reply_markup)
 
     async def handle_home_callback(self, query: CallbackQuery) -> None:
-        reply_markup = InlineKeyboardMarkup(main_menu_keyboard)
+        user_id = query.message.chat.id
+        reply_markup = InlineKeyboardMarkup(admin_main_menu_keyboard if self.isAdmin(user_id) else main_menu_keyboard)
 
         await query.edit_message_text(text=startup_message, reply_markup=reply_markup)
 
@@ -276,6 +281,12 @@ class TelegramBot:
         elif query_data == 'support':
             user_repo.set_user_step(user_id=user_id, step='support')
             return await query.edit_message_text(text=support_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
+
+        elif query_data == 'manage':
+            user_id = query.message.chat.id
+            if not self.isAdmin(user_id): return
+            user_repo.set_user_step(user_id=user_id, step='manage')
+            return await query.edit_message_text(text=manage_message, reply_markup=InlineKeyboardMarkup(manage_keyboard))
 
         elif query_data == 'calculator':
             user_repo.set_user_step(user_id=user_id, step='calculator')
