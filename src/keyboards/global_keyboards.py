@@ -1,5 +1,15 @@
 from telegram import InlineKeyboardButton
 
+admin_main_menu_keyboard = [
+            [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
+            [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
+            [InlineKeyboardButton("💹 قیمت رمزارز", callback_data="crypto")],
+            [InlineKeyboardButton("🧮 محاسبه", callback_data="calculator"), InlineKeyboardButton("🗞 اخبار اقتصادی", callback_data="news")],
+            [InlineKeyboardButton("📮 پشتیبانی", callback_data="support")],
+            [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun"), InlineKeyboardButton("✔️ درباره ما", callback_data="about")],
+            [InlineKeyboardButton("پنل مدیریت", callback_data="manage")],
+        ]
+
 main_menu_keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
@@ -27,6 +37,10 @@ back_to_calculator_new_message_keyboard = [
         ]
 
 back_keyboard = [
+            [InlineKeyboardButton("بازگشت", callback_data="home")],
+        ]
+
+manage_keyboard = [
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
 
