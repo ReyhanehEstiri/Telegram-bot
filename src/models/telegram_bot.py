@@ -292,6 +292,10 @@ class TelegramBot:
         elif query_data == "change_language":
             user_repo.set_user_step(user_id=user_id, step='language_menu')
             return await self.show_language_menu(query)
+        
+        elif query_data == "setting":
+            user_repo.set_user_step(user_id=user_id, step='setting')
+            await query.edit_message_text(text=setting_message, reply_markup=InlineKeyboardMarkup(setting_keyboard))
 
         elif query_data.startswith("lang_"):
             user_repo.set_user_step(user_id=user_id, step='language_selected')

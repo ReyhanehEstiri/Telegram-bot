@@ -148,3 +148,9 @@ undefined_message = f"""
 """
 
 no_news_found_message = "هیچ خبری یافت نشد."
+
+setting_message = f"""
+در دست توسعه...
+
+{bot_tag}
+"""
