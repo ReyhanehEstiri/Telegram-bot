@@ -211,9 +211,18 @@ class TelegramBot:
             await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
             response_text = self.gold_service.get_full_report()
 
+        elif query.data == "gold_image":
+            await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
+            await self.save_gold_image(query.message.chat)
+
         elif query.data == "dollar":
             await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
             response_text = self.dollar_service.get_full_report()
+
+        elif query.data == "dollar_image":
+            await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
+            await self.save_dollar_image(query.message.chat)
+
 
         elif query.data == "crypto":
             await query.edit_message_text(text=pricing_please_wait_message, reply_markup=reply_markup)
@@ -259,6 +268,15 @@ class TelegramBot:
         if query_data in ['gold', 'dollar', 'crypto'] or 'update_' in query_data:
             user_repo.set_user_step(user_id=user_id, step='price')
             return await self.handle_price_callback(query)
+
+        elif query_data == 'gold_image':
+            user_repo.set_user_step(user_id=user_id, step='image')
+            return await self.save_gold_image(query.message.chat)
+
+        elif query_data == 'dollar_image':
+            user_repo.set_user_step(user_id=user_id, step='image')
+            return await self.save_dollar_image(query.message.chat)
+
 
         elif query_data == 'home':
             user_repo.set_user_step(user_id=user_id, step='home')
@@ -314,6 +332,93 @@ class TelegramBot:
 
 
         logger.warning(f"Failed to handle callback query data {query_data}: No handler found")
+
+    async def save_gold_image(self, chat) -> None:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        from PIL import Image, ImageDraw, ImageFont
+        from pathlib import Path
+        import io
+
+        response_text = self.gold_service.get_full_report()
+        reshaped_lines = [
+            get_display(arabic_reshaper.reshape(line))
+            for line in response_text.strip().split("\n")
+        ]
+        font_path = Path("assert/fonts/Vazirmatn-Regular.ttf")
+        title_font = ImageFont.truetype(str(font_path), 32)
+        text_font = ImageFont.truetype(str(font_path), 24)
+
+        line_spacing = 10
+        top_padding = 80
+        side_padding = 60
+        bottom_padding = 40
+        line_heights = [text_font.getbbox(line)[3] - text_font.getbbox(line)[1] for line in reshaped_lines]
+        image_height = top_padding + sum(line_heights) + line_spacing * len(line_heights) + bottom_padding
+        image_width = 800
+
+        img = Image.new('RGB', (image_width, image_height), color='#f9f9f9')
+        draw = ImageDraw.Draw(img)
+
+        title_text = get_display(arabic_reshaper.reshape("📈 گزارش قیمت طلا"))
+        title_width = draw.textbbox((0, 0), title_text, font=title_font)[2]
+        draw.text(((image_width - title_width) // 2, 20), title_text, font=title_font, fill='#222222')
+
+        y = top_padding
+        for line, h in zip(reshaped_lines, line_heights):
+            text_width = draw.textbbox((0, 0), line, font=text_font)[2]
+            draw.text((image_width - side_padding - text_width, y), line, font=text_font, fill='#333333')
+            y += h + line_spacing
+
+        image_stream = io.BytesIO()
+        img.save(image_stream, format='PNG')
+        image_stream.seek(0)
+        await chat.send_photo(photo=image_stream, caption="📈 گزارش قیمت طلا به‌روزرسانی شده")
+        image_stream.close()
+
+    async def save_dollar_image(self, chat) -> None:
+        import arabic_reshaper
+        from bidi.algorithm import get_display
+        from PIL import Image, ImageDraw, ImageFont
+        from pathlib import Path
+        import io
+
+        response_text = self.dollar_service.get_full_report()
+        reshaped_lines = [
+            get_display(arabic_reshaper.reshape(line))
+            for line in response_text.strip().split("\n")
+        ]
+
+        font_path = Path("assert/fonts/Vazirmatn-Regular.ttf")
+        title_font = ImageFont.truetype(str(font_path), 32)
+        text_font = ImageFont.truetype(str(font_path), 24)
+
+        line_spacing = 10
+        top_padding = 80
+        side_padding = 60
+        bottom_padding = 40
+        line_heights = [text_font.getbbox(line)[3] - text_font.getbbox(line)[1] for line in reshaped_lines]
+        image_height = top_padding + sum(line_heights) + line_spacing * len(line_heights) + bottom_padding
+        image_width = 800
+
+        img = Image.new('RGB', (image_width, image_height), color='#f9f9f9')
+        draw = ImageDraw.Draw(img)
+
+        title_text = get_display(arabic_reshaper.reshape("📈 گزارش نرخ ارز"))
+        title_width = draw.textbbox((0, 0), title_text, font=title_font)[2]
+        draw.text(((image_width - title_width) // 2, 20), title_text, font=title_font, fill='#222222')
+
+        y = top_padding
+        for line, h in zip(reshaped_lines, line_heights):
+            text_width = draw.textbbox((0, 0), line, font=text_font)[2]
+            draw.text((image_width - side_padding - text_width, y), line, font=text_font, fill='#333333')
+            y += h + line_spacing
+
+        image_stream = io.BytesIO()
+        img.save(image_stream, format='PNG')
+        image_stream.seek(0)
+        await chat.send_photo(photo=image_stream, caption="📈 گزارش نرخ ارز به‌روزرسانی شده")
+        image_stream.close()
 
     async def send_startup_message(self, application: Application) -> None:
         """Send startup notification to admins."""

@@ -21,9 +21,14 @@ main_menu_keyboard = [
         ]
 
 price_show_keyboard = lambda query_data: [
-            [InlineKeyboardButton("بازگشت", callback_data="home"),
-             InlineKeyboardButton("به‌روزرسانی", callback_data=f"update_{query_data}")],
-        ]
+            [
+            InlineKeyboardButton("بازگشت", callback_data="home"),
+            InlineKeyboardButton("به‌روزرسانی", callback_data=f"update_{query_data}")
+            ],
+            [
+            InlineKeyboardButton("تبدیل به تصویر", callback_data=f"{query_data}_image")
+            ],
+    ]
 
 cancel_back_keyboard = [
             [InlineKeyboardButton("لغو و بازگشت", callback_data="home")],
@@ -41,6 +46,7 @@ back_keyboard = [
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
 
+setting_keyboard = [
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
 
@@ -58,3 +64,4 @@ about_keyboard = [
             [InlineKeyboardButton("رفتن به GitHub", url="https://github.com/ReyhanehEstiri/Telegram-bot")],
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
+
