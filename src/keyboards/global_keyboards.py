@@ -16,7 +16,8 @@ main_menu_keyboard = [
             [InlineKeyboardButton("💹 قیمت رمزارز", callback_data="crypto")],
             [InlineKeyboardButton("🧮 محاسبه", callback_data="calculator"), InlineKeyboardButton("🗞 اخبار اقتصادی", callback_data="news")],
             [InlineKeyboardButton("📮 پشتیبانی", callback_data="support")],
-            [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun"), InlineKeyboardButton("✔️ درباره ما", callback_data="about")],
+            [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun"), InlineKeyboardButton("تنظیمات", callback_data="setting")],
+            [InlineKeyboardButton("✔️ درباره ما", callback_data="about")]
         ]
 
 price_show_keyboard = lambda query_data: [
@@ -40,7 +41,6 @@ back_keyboard = [
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
 
-manage_keyboard = [
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
 
