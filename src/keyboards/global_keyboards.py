@@ -23,9 +23,7 @@ main_menu_keyboard = [
 price_show_keyboard = lambda query_data: [
             [
             InlineKeyboardButton("بازگشت", callback_data="home"),
-            InlineKeyboardButton("به‌روزرسانی", callback_data=f"update_{query_data}")
-            ],
-            [
+            InlineKeyboardButton("به‌روزرسانی", callback_data=f"update_{query_data}"),
             InlineKeyboardButton("تبدیل به تصویر", callback_data=f"{query_data}_image")
             ],
     ]
