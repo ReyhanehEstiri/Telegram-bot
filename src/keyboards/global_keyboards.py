@@ -100,6 +100,7 @@ settings_keyboard = [
 
 manage_keyboard = [
     [InlineKeyboardButton("آمار", callback_data="admin_stats")],
+    [InlineKeyboardButton("پیام به کاربر", callback_data="admin_message_options")],
     [InlineKeyboardButton("مدیریت کاربران", callback_data="admin_user_management")],
     [InlineKeyboardButton("تنظیمات", callback_data="admin_settings")],
     [InlineKeyboardButton("پشتیبان‌گیری", callback_data="admin_backup_menu")],
