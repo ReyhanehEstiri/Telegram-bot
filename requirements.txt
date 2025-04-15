@@ -15,6 +15,7 @@ typing_extensions==4.13.0
 urllib3==1.26.20
 tzdata==2025.2
 jdatetime==5.2.0
-pysqlite3==0.5.4
 Pillow==11.2.1
 arabic-reshaper==3.0.0
+openpyxl==3.1.5
+pysqlite3==0.5.4

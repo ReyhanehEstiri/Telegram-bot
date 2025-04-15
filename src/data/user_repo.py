@@ -166,3 +166,41 @@ class UserRepository:
                 "join_datetime": row[6]
             }
         return None
+    
+    def ban_user(self, user_id: int) -> None:
+        with self.conn:
+            self.conn.execute("""
+                INSERT OR REPLACE INTO banned_users (user_id) 
+                VALUES (?)
+            """, (user_id,))
+
+    def unban_user(self, user_id: int) -> None:
+        with self.conn:
+            self.conn.execute("""
+                DELETE FROM banned_users 
+                WHERE user_id = ?
+            """, (user_id,))
+
+    def is_banned(self, user_id: int) -> bool:
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT 1 FROM banned_users WHERE user_id = ?", (user_id,))
+        return cursor.fetchone() is not None
+
+    def search_users(self, query: str) -> list[dict]:
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            SELECT * FROM users 
+            WHERE id LIKE ? OR 
+                first_name LIKE ? OR 
+                last_name LIKE ? OR 
+                username LIKE ?
+            LIMIT 50
+        """, (f"%{query}%", f"%{query}%", f"%{query}%", f"%{query}%"))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def log_activity(self, user_id: int, action: str) -> None:
+        with self.conn:
+            self.conn.execute("""
+                INSERT INTO activity_log (user_id, action, timestamp)
+                VALUES (?, ?, datetime('now'))
+            """, (user_id, action))
