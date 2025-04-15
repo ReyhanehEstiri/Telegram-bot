@@ -66,20 +66,28 @@ get_data_failed_message = f"""
 {bot_tag}
 """
 
-gold_price_report =lambda cache, last_update: f"""
+def gold_price_report(cache, last_update, trends=None, bot_tag=""):
+    def emoji_for_trend(dt: str):
+        if dt == "high":
+            return "📈"
+        elif dt == "low":
+            return "📉"
+        return "🟰"
+
+    return f"""
 💰 قیمت لحظه‌ای طلا
 
 🔹 قیمت طلا در بازار جهانی:
-🔸 قیمت هر اونس طلا: ${cache['GOLD_OUNCE']:,}
+🔸 قیمت هر اونس طلا: ${cache['GOLD_OUNCE']:,} {emoji_for_trend(trends.get('GOLD_OUNCE')) if trends else ''}
 
 🔹 قیمت طلا در ایران:
-🔸 قیمت هر گرم طلای 18 عیار: {cache['GOLD_18K']:,} تومان
-🔸 قیمت هر گرم طلای 24 عیار: {cache['GOLD_24K']:,} تومان
-🔸 قیمت سکه تمام امامی: {cache['COIN_FULL_EMAMI']:,} تومان
-🔸 قیمت سکه تمام بهار آزادی: {cache['COIN_FULL_BAHAR']:,} تومان
-🔸 قیمت نیم‌سکه: {cache['COIN_HALF']:,} تومان
-🔸 قیمت ربع‌سکه: {cache['COIN_QUARTER']:,} تومان
-🔸 قیمت سکه گرمی: {cache['COIN_GRAM']:,} تومان
+🔸 قیمت هر گرم طلای 18 عیار: {cache['GOLD_18K']:,} تومان {emoji_for_trend(trends.get('GOLD_18K')) if trends else ''}
+🔸 قیمت هر گرم طلای 24 عیار: {cache['GOLD_24K']:,} تومان {emoji_for_trend(trends.get('GOLD_24K')) if trends else ''}
+🔸 قیمت سکه تمام امامی: {cache['COIN_FULL_EMAMI']:,} تومان {emoji_for_trend(trends.get('COIN_FULL_EMAMI')) if trends else ''}
+🔸 قیمت سکه تمام بهار آزادی: {cache['COIN_FULL_BAHAR']:,} تومان {emoji_for_trend(trends.get('COIN_FULL_BAHAR')) if trends else ''}
+🔸 قیمت نیم‌سکه: {cache['COIN_HALF']:,} تومان {emoji_for_trend(trends.get('COIN_HALF')) if trends else ''}
+🔸 قیمت ربع‌سکه: {cache['COIN_QUARTER']:,} تومان {emoji_for_trend(trends.get('COIN_QUARTER')) if trends else ''}
+🔸 قیمت سکه گرمی: {cache['COIN_GRAM']:,} تومان {emoji_for_trend(trends.get('COIN_GRAM')) if trends else ''}
 
 🔄 آخرین بروزرسانی:
 📅 {jdatetime.datetime.fromgregorian(datetime=last_update.astimezone(ZoneInfo("Asia/Tehran"))).strftime('%Y-%m-%d')}
@@ -88,50 +96,61 @@ gold_price_report =lambda cache, last_update: f"""
 📊 توصیه: قبل از هر خرید و فروش، از تغییرات لحظه‌ای قیمت‌ها مطمئن شوید
 
 {bot_tag}
-"""
+""".strip()
 
-dollar_price_report = lambda cache, last_update: f"""
-💵 قیمت لحظه‌ای ارز
 
-🔹 قیمت دلار در بازار ایران:
-🔸 قیمت دلار (بازار آزاد): {cache['USD_FREE']:,} تومان
+def dollar_price_report(cache, last_update, trends=None, bot_tag=""):
+    def emoji_for_trend(dt: str):
+        if dt == "high":
+            return "📈"
+        elif dt == "low":
+            return "📉"
+        return "🟰"
 
-🔹 قیمت سایر ارزها:
-🔸 قیمت یورو: {cache['EUR']:,} تومان
-🔸 قیمت پوند انگلیس: {cache['GBP']:,} تومان
-🔸 قیمت درهم امارات: {cache['AED']:,} تومان
-🔸 قیمت لیر ترکیه: {cache['TRY']:,} تومان
+    return f"""
+💱 نرخ لحظه‌ای ارزهای رایج
 
-🔄 آخرین بروزرسانی:
-📅 {jdatetime.datetime.fromgregorian(datetime=last_update.astimezone(ZoneInfo("Asia/Tehran"))).strftime('%Y-%m-%d')}
-🕔 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%H:%M:%S')}
-
-📊 توصیه: پیش از هر خرید و فروش، از قیمت‌های لحظه‌ای مطمئن شوید
-
-{bot_tag}
-"""
-
-crypto_price_report = lambda cache, last_update: f"""
-💹 قیمت لحظه‌ای رمز ارزها
-
-🔹 قیمت بیت‌کوین (BTC):
-🔸 قیمت بیت‌کوین: {cache['BTC']:,} دلار
-
-🔹 قیمت اتریوم (ETH):
-🔸 قیمت اتریوم: {cache['ETH']:,} دلار
-
-🔹 قیمت سایر رمز ارزها:
-🔸 قیمت لایت‌کوین (LTC): {cache['LTC']:,} دلار
-🔸 قیمت دوج‌کوین (DOGE): {cache['DOGE']:,} دلار
+🔸 دلار (بازار آزاد): {cache['USD_FREE']:,} تومان {emoji_for_trend(trends.get('USD_FREE')) if trends else ''}
+🔸 یورو: {cache['EUR']:,} تومان {emoji_for_trend(trends.get('EUR')) if trends else ''}
+🔸 پوند انگلیس: {cache['GBP']:,} تومان {emoji_for_trend(trends.get('GBP')) if trends else ''}
+🔸 درهم امارات: {cache['AED']:,} تومان {emoji_for_trend(trends.get('AED')) if trends else ''}
+🔸 لیر ترکیه: {cache['TRY']:,} تومان {emoji_for_trend(trends.get('TRY')) if trends else ''}
 
 🔄 آخرین بروزرسانی:
 📅 {jdatetime.datetime.fromgregorian(datetime=last_update.astimezone(ZoneInfo("Asia/Tehran"))).strftime('%Y-%m-%d')}
 🕔 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%H:%M:%S')}
 
-📊 توصیه: پیش از هر خرید و فروش، از قیمت‌های لحظه‌ای مطمئن شوید
+📊 برای اطلاع از دقیق‌ترین نرخ‌ها، بروزرسانی لحظه‌ای را بررسی کنید.
 
 {bot_tag}
-"""
+""".strip()
+
+
+def crypto_price_report(cache, last_update, trends=None, bot_tag=""):
+    def emoji_for_trend(dt: str):
+        if dt == "high":
+            return "📈"
+        elif dt == "low":
+            return "📉"
+        return "🟰"
+
+    return f"""
+🪙 قیمت لحظه‌ای رمز‌ارزها
+
+🔸 بیت‌کوین (BTC): ${cache['BTC']:,} {emoji_for_trend(trends.get('BTC')) if trends else ''}
+🔸 اتریوم (ETH): ${cache['ETH']:,} {emoji_for_trend(trends.get('ETH')) if trends else ''}
+🔸 لایت‌کوین (LTC): ${cache['LTC']:,} {emoji_for_trend(trends.get('LTC')) if trends else ''}
+🔸 دوج‌کوین (DOGE): ${cache['DOGE']:,} {emoji_for_trend(trends.get('DOGE')) if trends else ''}
+
+🔄 آخرین بروزرسانی:
+📅 {jdatetime.datetime.fromgregorian(datetime=last_update.astimezone(ZoneInfo("Asia/Tehran"))).strftime('%Y-%m-%d')}
+🕔 {last_update.astimezone(ZoneInfo("Asia/Tehran")).strftime('%H:%M:%S')}
+
+📊 توجه: قیمت رمز‌ارزها نوسان زیادی دارند. تحلیل دقیق انجام دهید.
+
+{bot_tag}
+""".strip()
+
 
 support_sent_message = f"""
 پیام شما برای پشتیبانی ربات ارسال شد.

@@ -26,6 +26,7 @@ class DollarService(PriceService):
             'AED': 'NaN',
             'TRY': 'NaN'
         }
+        self.trends = {}
 
     def get_cprice(self, symbol: str = None) -> float:
         """
@@ -54,7 +55,7 @@ class DollarService(PriceService):
         """
         try:
             self._update_prices(force_update)
-            return dollar_price_report(self.cache, self.last_update).strip()
+            return dollar_price_report(self.cache, self.last_update, trends=self.trends).strip()
         except Exception as e:
             logger.error(e)
             return get_data_failed_message.strip()
@@ -88,9 +89,19 @@ class DollarService(PriceService):
 
             logger.info("sending request to https://twilight-voice-a325.ghanbarimatin6.workers.dev/")
             response = requests.get('https://twilight-voice-a325.ghanbarimatin6.workers.dev/', params=params, headers=headers)
+            data = response.json()['current']
         except Exception as e:
             logger.error(e)
             return None
+
+
+        self.trends = {
+            'USD_FREE': data['price_dollar_rl'].get('dt'),
+            'EUR': data['price_eur'].get('dt'),
+            'GBP': data['price_gbp'].get('dt'),
+            'AED': data['price_aed'].get('dt'),
+            'TRY': data['price_try'].get('dt')
+        }
 
         self.cache = {
             'USD_FREE': round(int(response.json()['current']['price_dollar_rl']['p'].replace(",", "")) / 10, 2),
