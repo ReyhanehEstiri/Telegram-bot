@@ -88,3 +88,119 @@ class UserRepository:
         cursor.execute("SELECT step FROM users WHERE id = ?", (user_id,))
         row = cursor.fetchone()
         return row[0] if row else None
+    
+    def get_total_users_count(self) -> int:
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT COUNT(*) FROM users")
+        return cursor.fetchone()[0]
+    
+    def get_new_users_count(self, days: int = 7) -> int:
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            SELECT COUNT(*) FROM users 
+            WHERE date(join_datetime) >= date('now', ?)
+        """, (f"-{days} days",))
+        return cursor.fetchone()[0]
+    
+    def get_active_users_count(self, days: int = 7) -> int:
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            SELECT COUNT(DISTINCT id) FROM users
+            WHERE date(join_datetime) >= date('now', ?)
+            OR step IS NOT NULL
+        """, (f"-{days} days",))
+        return cursor.fetchone()[0]
+    
+    def get_users_by_language(self) -> dict:
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            SELECT language_code, COUNT(*) as count 
+            FROM users 
+            GROUP BY language_code
+            ORDER BY count DESC
+        """)
+        return {row[0]: row[1] for row in cursor.fetchall()}
+    
+    def get_users_growth_data(self, days: int = 30) -> list:
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            SELECT date(join_datetime) as day, COUNT(*) as count
+            FROM users
+            WHERE date(join_datetime) >= date('now', ?)
+            GROUP BY day
+            ORDER BY day
+        """, (f"-{days} days",))
+        return cursor.fetchall()
+    
+    def get_recent_users(self, limit: int = 5) -> list[dict]:
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            SELECT * FROM users 
+            ORDER BY datetime(join_datetime) DESC 
+            LIMIT ?
+        """, (limit,))
+        rows = cursor.fetchall()
+        return [
+            {
+                "id": row[0],
+                "first_name": row[1],
+                "last_name": row[2],
+                "username": row[3],
+                "language_code": row[4],
+                "join_datetime": row[6]
+            }
+            for row in rows
+        ]
+
+    def get_user_by_username(self, username: str) -> Optional[dict]:
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT * FROM users WHERE LOWER(username) = LOWER(?)", (username,))
+        row = cursor.fetchone()
+        if row:
+            return {
+                "id": row[0],
+                "first_name": row[1],
+                "last_name": row[2],
+                "username": row[3],
+                "language_code": row[4],
+                "join_datetime": row[6]
+            }
+        return None
+    
+    def ban_user(self, user_id: int) -> None:
+        with self.conn:
+            self.conn.execute("""
+                INSERT OR REPLACE INTO banned_users (user_id) 
+                VALUES (?)
+            """, (user_id,))
+
+    def unban_user(self, user_id: int) -> None:
+        with self.conn:
+            self.conn.execute("""
+                DELETE FROM banned_users 
+                WHERE user_id = ?
+            """, (user_id,))
+
+    def is_banned(self, user_id: int) -> bool:
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT 1 FROM banned_users WHERE user_id = ?", (user_id,))
+        return cursor.fetchone() is not None
+
+    def search_users(self, query: str) -> list[dict]:
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            SELECT * FROM users 
+            WHERE id LIKE ? OR 
+                first_name LIKE ? OR 
+                last_name LIKE ? OR 
+                username LIKE ?
+            LIMIT 50
+        """, (f"%{query}%", f"%{query}%", f"%{query}%", f"%{query}%"))
+        return [dict(row) for row in cursor.fetchall()]
+
+    def log_activity(self, user_id: int, action: str) -> None:
+        with self.conn:
+            self.conn.execute("""
+                INSERT INTO activity_log (user_id, action, timestamp)
+                VALUES (?, ?, datetime('now'))
+            """, (user_id, action))

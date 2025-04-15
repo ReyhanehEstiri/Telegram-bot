@@ -29,6 +29,7 @@ class GoldService(PriceService):
             'COIN_QUARTER': 'NaN',
             'COIN_GRAM': 'NaN'
         }
+        self.trends = {}
 
     def get_cprice(self, symbol: str = None) -> float:
         """
@@ -65,7 +66,7 @@ class GoldService(PriceService):
         """
         try:
             self._update_prices(force_update)
-            return gold_price_report(self.cache, self.last_update).strip()
+            return gold_price_report(self.cache, self.last_update, trends=self.trends, bot_tag=bot_tag).strip()
         except Exception as e:
             logger.error(e)
             return get_data_failed_message.strip()
@@ -98,9 +99,21 @@ class GoldService(PriceService):
 
             logger.info("sending request to https://twilight-voice-a325.ghanbarimatin6.workers.dev/")
             response = requests.get('https://twilight-voice-a325.ghanbarimatin6.workers.dev/', params=params, headers=headers)
+            data = response.json()['current']
         except Exception as e:
             logger.error(e)
             return None
+
+        self.trends = {
+            'GOLD_OUNCE': data['ons'].get('dt'),
+            'GOLD_18K': data['geram18'].get('dt'),
+            'GOLD_24K': data['geram24'].get('dt'),
+            'COIN_FULL_EMAMI': data['sekee'].get('dt'),
+            'COIN_FULL_BAHAR': data['sekeb'].get('dt'),
+            'COIN_HALF': data['nim'].get('dt'),
+            'COIN_QUARTER': data['rob'].get('dt'),
+            'COIN_GRAM': data['gerami'].get('dt')
+        }
 
         self.cache = {
             'GOLD_OUNCE': round(float(response.json()['current']['ons']['p'].replace(",", "")) / 10, 2),

@@ -3,6 +3,7 @@ import os
 from typing import List, Optional
 from uuid import uuid4
 
+from src.services.admin_services import AdminService
 from src.services.dollar_service import DollarService
 from src.services.crypto_service import CryptoService
 from src.services.fun_service import FunService
@@ -11,7 +12,7 @@ from src.services.gold_service import GoldService
 
 from telegram import (
     InlineKeyboardButton, InlineKeyboardMarkup, CallbackQuery,
-    InlineQueryResultArticle, InputTextMessageContent, Update)
+    InlineQueryResultArticle, InputTextMessageContent, Update, ReactionTypeEmoji)
 from telegram.ext import (
     Application,
     ApplicationBuilder,
@@ -41,14 +42,23 @@ def user_tracking_middleware(func):
         try:
             user = update.effective_user
             if user:
+                if user_repo.is_banned(user_id=user.id):
+                    if update.callback_query:
+                        await update.callback_query.message.reply_text(text="🍌 You are banned from this bot!")
+                    else:
+                        await update.message.set_reaction(reaction='🍌')
+                        await update.message.reply_text(text="🍌 You are banned from this bot!")
+                    return
+                
                 try:
                     user_repo.add_or_update_user(user, context.bot)
                 except Exception as e:
                     print(f"[!] Failed to track user {user.id}: {e}")
             return await func(update, context, *args, **kwargs)
-        except:
-            pass
+        except Exception as e:
+            logger.error(e)
     return wrapper
+    
 
 class TelegramBot:
     def __init__(self) -> None:
@@ -62,6 +72,7 @@ class TelegramBot:
         self.crypto_service = CryptoService()
         self.fun_service = FunService()
         self.news_service = NewsService()
+        self.admin_service = AdminService()
 
     def initialize(self) -> None:
         """Initialize the Telegram bot application."""
@@ -86,7 +97,15 @@ class TelegramBot:
         self.app.add_handler(CallbackQueryHandler(user_tracking_middleware(self.button_click)))
         self.app.add_handler(InlineQueryHandler(user_tracking_middleware(self.inline_query_handler)))
 
-        self.app.add_handler(MessageHandler(filters.TEXT, user_tracking_middleware(self.handle_text_message)))
+        self.app.add_handler(MessageHandler(
+                filters.TEXT & filters.REPLY & filters.User(self.bot_admins),
+                user_tracking_middleware(self.handle_admin_reply_to_support))
+                )
+            
+        self.app.add_handler(MessageHandler(
+            filters.TEXT & filters.User(self.bot_admins),
+            user_tracking_middleware(self.handle_admin_user_message_input))
+            )
 
     async def inline_query_handler(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         query = update.inline_query.query
@@ -172,6 +191,7 @@ class TelegramBot:
 
     async def start(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         """Handle the /start command with an inline keyboard."""
+        user_repo.log_activity(update.effective_user.id, "start")
         logger.info(f"User {update.effective_user.id} issued /start command")
         user_id = update.message.chat.id
         reply_markup = InlineKeyboardMarkup(admin_main_menu_keyboard if self.isAdmin(user_id) else main_menu_keyboard)
@@ -180,29 +200,341 @@ class TelegramBot:
             startup_message, reply_markup=reply_markup
         )
 
-    async def handle_text_message(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-        step = user_repo.get_user_step(update.effective_user.id)
+    async def handle_user_management(self, query: CallbackQuery):
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        await query.edit_message_text(
+            text=manage_users_menu_message,
+            reply_markup=InlineKeyboardMarkup(user_management_keyboard)
+        )
 
-        if step == 'support':
-            step = user_repo.set_user_step(update.effective_user.id, step='support-sent')
-            for admin_id in self.bot_admins:
-                try:
-                    await self.app.bot.send_message(chat_id=admin_id, text=new_support_message)
-                    await update.message.forward(admin_id)
-                except Exception as e:
-                    logger.error(e)
+    async def handle_ban_user(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        if not self.isAdmin(update.message.from_user.id):
+            return
+        
+        try:
+            user_input = update.message.text.strip()
+            if user_input.startswith('@'):
+                user = user_repo.get_user_by_username(user_input[1:])
+            else:
+                user = user_repo.get_user(int(user_input))
+            
+            if user:
+                user_repo.ban_user(user['id'])
+                await update.message.reply_text(ban_success_message)
+            else:
+                await update.message.reply_text(user_not_found_message)
+        except Exception as e:
+            await update.message.reply_text(f"خطا: {str(e)}")
 
-            await update.message.delete()
-            await update.message.from_user.send_message(text=support_sent_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
+    async def handle_unban_user(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        if not self.isAdmin(update.message.from_user.id):
+            return
+        
+        try:
+            user_input = update.message.text.strip()
+            if user_input.startswith('@'):
+                user = user_repo.get_user_by_username(user_input[1:])
+            else:
+                user = user_repo.get_user(int(user_input))
+            
+            if user:
+                user_repo.unban_user(user['id'])
+                await update.message.reply_text(unban_success_message)
+            else:
+                await update.message.reply_text(user_not_found_message)
+        except Exception as e:
+            await update.message.reply_text(f"خطا: {str(e)}")
+
+    async def handle_user_info(self, update: Update, context: ContextTypes.DEFAULT_TYPE):
+        if not self.isAdmin(update.message.from_user.id):
+            return
+        
+        try:
+            user_input = update.message.text.strip()
+            if user_input.startswith('@'):
+                user = user_repo.get_user_by_username(user_input[1:])
+            else:
+                user = user_repo.get_user(int(user_input))
+            
+            if user:
+                status = "مسدود شده" if user_repo.is_banned(user['id']) else "فعال"
+                await update.message.reply_text(
+                    user_info_message.format(
+                        id=user['id'],
+                        first_name=user['first_name'],
+                        last_name=user['last_name'] or '',
+                        username=user['username'] or 'ندارد',
+                        language_code=user['language_code'] or 'نامشخص',
+                        join_date=user['join_datetime'],
+                        status=status
+                    )
+                )
+            else:
+                await update.message.reply_text(user_not_found_message)
+        except Exception as e:
+            await update.message.reply_text(f"خطا: {str(e)}")
+
+    async def handle_growth_chart(self, query: CallbackQuery):
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        chart = self.admin_service.generate_growth_chart()
+        if chart:
+            await query.message.reply_photo(
+                photo=chart,
+                caption="📈 نمودار رشد کاربران در 30 روز اخیر"
+            )
         else:
-            pass
-            # try:
-            #     await update.message.forward(self.bot_admins[0])
-            # except:
-            #     pass
-            # await update.message.from_user.send_message(text=undefined_message, reply_markup=InlineKeyboardMarkup(back_keyboard))
+            await query.answer("داده‌ای برای نمایش وجود ندارد.")
 
+    async def handle_activity_stats(self, query: CallbackQuery):
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        stats = self.admin_service.get_user_activity_stats()
+        peak_hours = self.admin_service.get_peak_usage_hours()
+        
+        stats_text = "\n".join([f"{day}:\n{count} فعالیت" for day, count in stats])
+        peak_text = "\n".join([f"ساعت {hour} UTC:\n {count} فعالیت" for hour, count in peak_hours])
+        
+        await query.edit_message_text(
+            text=usage_stats_message.format(
+                activity_stats=stats_text,
+                peak_hours=peak_text
+            ),
+            reply_markup=InlineKeyboardMarkup(stats_keyboard)
+        )
 
+    async def handle_export_data(self, query: CallbackQuery):
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        excel_file = self.admin_service.export_to_csv()
+        await query.message.reply_document(
+            document=excel_file,
+            filename="bot_data.xlsx",
+            caption="📊 خروجی داده‌های ربات"
+        )
+
+    async def handle_backup(self, query: CallbackQuery):
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        # Implement actual backup logic
+        await query.answer(backup_success_message)
+
+    async def show_stats(self, query: CallbackQuery) -> None:
+        """Show statistics dashboard for admins"""
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        # Get statistics data
+        total_users = user_repo.get_total_users_count()
+        new_users = user_repo.get_new_users_count()
+        active_users = user_repo.get_active_users_count()
+        
+        # Language distribution
+        lang_data = user_repo.get_users_by_language()
+        total_lang = sum(lang_data.values())
+        lang_lines = []
+        for lang, count in lang_data.items():
+            percentage = (count / total_lang) * 100 if total_lang else 0
+            lang_lines.append(language_line.format(
+                language=lang or "Unknown",
+                count=count,
+                percentage=percentage
+            ))
+        
+        # Growth chart (simple text-based)
+        growth_data = user_repo.get_users_growth_data()
+        growth_chart = self._generate_growth_chart(growth_data)
+        
+        # Format the message
+        message = stats_message.format(
+            total_users=total_users,
+            new_users=new_users,
+            active_users=active_users,
+            language_distribution="\n".join(lang_lines),
+            growth_chart=growth_chart
+        )
+        
+        reply_markup = InlineKeyboardMarkup([
+            [InlineKeyboardButton("🔄 بروزرسانی آمار", callback_data="admin_refresh_stats")],
+            [InlineKeyboardButton("🏠 بازگشت به خانه", callback_data="home")]
+        ])
+        
+        await query.answer("آمار به روز شد.")
+        await query.edit_message_text(
+            text=message,
+            reply_markup=reply_markup,
+            parse_mode="Markdown"
+        )
+    
+    def _generate_growth_chart(self, growth_data) -> str:
+        """Generate a simple text-based growth chart"""
+        if not growth_data:
+            return "هیچ داده‌ای موجود نیست"
+        
+        max_count = max(day[1] for day in growth_data)
+        chart_lines = []
+        
+        for day, count in growth_data:
+            # Simple bar chart using block characters
+            bar_length = int((count / max_count) * 10) if max_count else 0
+            bar = "⬛" * bar_length
+            chart_lines.append(f"{day}: {bar} {count}")
+        
+        return "\n".join(chart_lines)
+    
+    async def handle_admin_message_options(self, query: CallbackQuery) -> None:
+        """Show message sending options to admin"""
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        user_repo.set_user_step(user_id=query.from_user.id, step='admin_message_options')
+        await query.edit_message_text(
+            text=admin_user_message_prompt + admin_user_message_options,
+            reply_markup=InlineKeyboardMarkup(admin_message_options_keyboard)
+        )
+
+    async def handle_admin_message_user(self, query: CallbackQuery) -> None:
+        """Prompt admin to enter user ID/username"""
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        user_repo.set_user_step(user_id=query.from_user.id, step='admin_enter_user')
+        await query.edit_message_text(
+            text=admin_enter_user_id,
+            reply_markup=InlineKeyboardMarkup(admin_message_cancel_keyboard)
+        )
+
+    async def handle_admin_recent_users(self, query: CallbackQuery) -> None:
+        """Show recent users to admin"""
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        recent_users = user_repo.get_recent_users()
+        message = admin_recent_users_header + "\n\n"
+        
+        for user in recent_users:
+            message += admin_user_info.format(
+                first_name=user['first_name'],
+                last_name=user['last_name'] or '',
+                username=user['username'] or 'ندارد',
+                id=user['id'],
+                join_date=user['join_datetime']
+            ) + "\n"
+        
+        await query.edit_message_text(
+            text=message,
+            reply_markup=InlineKeyboardMarkup(admin_back_to_manage_keyboard)
+        )
+
+    async def handle_admin_message_all(self, query: CallbackQuery) -> None:
+        """Prompt admin to enter message for all users"""
+        if not self.isAdmin(query.from_user.id):
+            return
+        
+        user_repo.set_user_step(user_id=query.from_user.id, step='admin_message_all')
+        await query.edit_message_text(
+            text=admin_message_prompt,
+            reply_markup=InlineKeyboardMarkup(admin_message_cancel_keyboard)
+        )
+
+    async def handle_admin_reply_to_support(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        """Handle admin reply to support message"""
+        if not self.isAdmin(update.message.from_user.id):
+            return
+        
+        if update.message.reply_to_message and update.message.reply_to_message.forward_from:
+            # This is a reply to a forwarded support message
+            original_user = update.message.reply_to_message.forward_from
+            try:
+                await context.bot.send_message(
+                    chat_id=original_user.id,
+                    text=f"📨 پاسخ پشتیبانی:\n\n{update.message.text}"
+                )
+                await update.message.reply_text("✅ پاسخ شما برای کاربر ارسال شد.")
+            except Exception as e:
+                await update.message.reply_text(f"⚠️ ارسال پاسخ با خطا مواجه شد: {str(e)}")
+        else:
+            await update.message.reply_text("این پیام پاسخ به یک درخواست پشتیبانی نیست.")
+
+    async def handle_admin_user_message_input(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+        """Handle admin message input for specific user"""
+        user_id = update.message.from_user.id
+        step = user_repo.get_user_step(user_id)
+        if not self.isAdmin(user_id):
+            return
+        
+        if step == 'admin_ban_user':
+            return await self.handle_ban_user(update, context)
+        elif step == 'admin_unban_user':
+            return await self.handle_unban_user(update, context)
+        elif step == 'admin_user_info':
+            return await self.handle_user_info(update, context)
+        elif step == 'admin_enter_user':
+            # Admin entered user ID/username
+            user_input = update.message.text.strip()
+            target_user = None
+            
+            if user_input.startswith('@'):
+                # Username input
+                target_user = user_repo.get_user_by_username(user_input[1:])
+            elif user_input.isdigit():
+                # ID input
+                target_user = user_repo.get_user(int(user_input))
+            
+            if target_user:
+                context.user_data['target_user'] = target_user
+                user_repo.set_user_step(user_id=user_id, step='admin_message_text')
+                await update.message.reply_text(
+                    admin_message_prompt,
+                    reply_markup=InlineKeyboardMarkup(admin_message_cancel_keyboard)
+                )
+            else:
+                await update.message.reply_text(
+                    admin_no_user_found,
+                    reply_markup=InlineKeyboardMarkup(admin_message_cancel_keyboard))
+        
+        elif step == 'admin_message_text':
+            # Admin entered message text
+            if 'target_user' in context.user_data:
+                try:
+                    target = context.user_data['target_user']
+                    await context.bot.send_message(
+                        chat_id=target['id'],
+                        text=f"📨 پیام از مدیریت:\n\n{update.message.text}"
+                    )
+                    await update.message.reply_text(
+                        admin_message_sent,
+                        reply_markup=InlineKeyboardMarkup(admin_back_to_manage_keyboard))
+                except Exception as e:
+                    await update.message.reply_text(f"⚠️ ارسال پیام با خطا مواجه شد: {str(e)}")
+            user_repo.set_user_step(user_id=user_id, step=None)
+        
+        elif step == 'admin_message_all':
+            # Admin entered message for all users
+            users = user_repo.get_all_users()
+            success = 0
+            failed = 0
+            
+            for user in users:
+                try:
+                    await context.bot.send_message(
+                        chat_id=user['id'],
+                        text=f"📨 پیام همگانی از مدیریت:\n\n{update.message.text}"
+                    )
+                    success += 1
+                except Exception as e:
+                    failed += 1
+            
+            await update.message.reply_text(
+                f"✅ پیام به {success} کاربر ارسال شد.\n⚠️ ارسال به {failed} کاربر با خطا مواجه شد.",
+                reply_markup=InlineKeyboardMarkup(admin_back_to_manage_keyboard))
+            user_repo.set_user_step(user_id=user_id, step=None)
 
     async def handle_price_callback(self, query: CallbackQuery) -> None:
         reply_markup = InlineKeyboardMarkup(cancel_back_keyboard)
@@ -255,6 +587,9 @@ class TelegramBot:
     async def button_click(self, update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
         """Handle inline keyboard button clicks."""
         query = update.callback_query
+
+        user_repo.log_activity(query.from_user.id, f"button:{query.data}")
+        
         try:
             await query.message.chat.send_action("typing")
         except:
@@ -329,9 +664,63 @@ class TelegramBot:
         elif query_data.startswith("lang_"):
             user_repo.set_user_step(user_id=user_id, step='language_selected')
             return await self.set_language(update, context)
+            
+        elif query_data == 'admin_refresh_stats':
+            return await self.show_stats(query)
 
+        elif query_data == 'admin_message_options':
+            user_repo.set_user_step(user_id=user_id, step='admin_message_options')
+            return await self.handle_admin_message_options(query)
+            
+        elif query_data == 'admin_message_user':
+            user_repo.set_user_step(user_id=user_id, step='admin_enter_user')
+            return await self.handle_admin_message_user(query)
+            
+        elif query_data == 'admin_message_all':
+            user_repo.set_user_step(user_id=user_id, step='admin_message_all')
+            return await self.handle_admin_message_all(query)
+            
+        elif query_data == 'admin_recent_users':
+            return await self.handle_admin_recent_users(query)
+        
+        elif query_data == 'admin_user_management':
+            return await self.handle_user_management(query)
 
-        logger.warning(f"Failed to handle callback query data {query_data}: No handler found")
+        elif query_data == 'admin_ban_user':
+            user_repo.set_user_step(user_id=query.from_user.id, step='admin_ban_user')
+            await query.edit_message_text(ban_menu_message, reply_markup=InlineKeyboardMarkup(user_management_keyboard))
+            
+        elif query_data == 'admin_unban_user':
+            user_repo.set_user_step(user_id=query.from_user.id, step='admin_unban_user')
+            await query.edit_message_text(unban_menu_message, reply_markup=InlineKeyboardMarkup(user_management_keyboard))
+            
+        elif query_data == 'admin_stats':
+            await query.edit_message_text(text=statistics_message, reply_markup=InlineKeyboardMarkup(stats_keyboard))
+            
+        elif query_data == 'admin_growth_chart':
+            return await self.handle_growth_chart(query)
+            
+        elif query_data == 'admin_activity_stats':
+            return await self.handle_activity_stats(query)
+            
+        elif query_data == 'admin_export_data':
+            return await self.handle_export_data(query)
+            
+        elif query_data == 'admin_backup_menu':
+            await query.edit_message_text(text=backup_message,reply_markup=InlineKeyboardMarkup(backup_keyboard))
+            
+        elif query_data == 'admin_settings':
+            await query.edit_message_text(
+                text=settings_menu_message.format(
+                    rate_limit="10",
+                    bot_status="فعال",
+                    enabled_features="همه"
+                ),
+                reply_markup=InlineKeyboardMarkup(settings_keyboard)
+            )
+
+        else:
+            logger.warning(f"Failed to handle callback query data {query_data}: No handler found")
 
     async def save_gold_image(self, chat) -> None:
         import arabic_reshaper

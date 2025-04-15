@@ -1,15 +1,5 @@
 from telegram import InlineKeyboardButton
 
-admin_main_menu_keyboard = [
-            [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
-            [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
-            [InlineKeyboardButton("💹 قیمت رمزارز", callback_data="crypto")],
-            [InlineKeyboardButton("🧮 محاسبه", callback_data="calculator"), InlineKeyboardButton("🗞 اخبار اقتصادی", callback_data="news")],
-            [InlineKeyboardButton("📮 پشتیبانی", callback_data="support")],
-            [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun"), InlineKeyboardButton("✔️ درباره ما", callback_data="about")],
-            [InlineKeyboardButton("پنل مدیریت", callback_data="manage")],
-        ]
-
 main_menu_keyboard = [
             [InlineKeyboardButton("💰 قیمت طلا", callback_data="gold")],
             [InlineKeyboardButton("💵 قیمت دلار", callback_data="dollar")],
@@ -19,13 +9,13 @@ main_menu_keyboard = [
             [InlineKeyboardButton("🎲 سرگرمی", callback_data="fun"), InlineKeyboardButton("تنظیمات", callback_data="setting")],
             [InlineKeyboardButton("✔️ درباره ما", callback_data="about")]
         ]
+          
+admin_main_menu_keyboard = main_menu_keyboard + [[InlineKeyboardButton("پنل مدیریت", callback_data="manage")]]
 
 price_show_keyboard = lambda query_data: [
             [
             InlineKeyboardButton("بازگشت", callback_data="home"),
-            InlineKeyboardButton("به‌روزرسانی", callback_data=f"update_{query_data}")
-            ],
-            [
+            InlineKeyboardButton("به‌روزرسانی", callback_data=f"update_{query_data}"),
             InlineKeyboardButton("تبدیل به تصویر", callback_data=f"{query_data}_image")
             ],
     ]
@@ -65,3 +55,53 @@ about_keyboard = [
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
 
+# Add these keyboards
+admin_message_options_keyboard = [
+    [InlineKeyboardButton("ارسال به کاربر خاص", callback_data="admin_message_user")],
+    [InlineKeyboardButton("ارسال به همه کاربران", callback_data="admin_message_all")],
+    [InlineKeyboardButton("بازگشت", callback_data="manage")],
+]
+
+admin_message_cancel_keyboard = [
+    [InlineKeyboardButton("لغو", callback_data="manage")],
+]
+
+admin_back_to_manage_keyboard = [
+    [InlineKeyboardButton("بازگشت به مدیریت", callback_data="manage")],
+]
+
+# Add these keyboards
+user_management_keyboard = [
+    [InlineKeyboardButton("مسدود کردن کاربر", callback_data="admin_ban_user")],
+    [InlineKeyboardButton("آزاد کردن کاربر", callback_data="admin_unban_user")],
+    [InlineKeyboardButton("جستجوی کاربر", callback_data="admin_search_users")],
+    [InlineKeyboardButton("بازگشت", callback_data="manage")],
+]
+
+stats_keyboard = [
+    [InlineKeyboardButton("نمودار رشد کاربران", callback_data="admin_growth_chart")],
+    [InlineKeyboardButton("آمار فعالیت", callback_data="admin_activity_stats")],
+    # [InlineKeyboardButton("ساعات اوج استفاده", callback_data="admin_peak_hours")],
+    [InlineKeyboardButton("خروجی Excel", callback_data="admin_export_data")],
+    [InlineKeyboardButton("بازگشت", callback_data="manage")],
+]
+
+backup_keyboard = [
+    [InlineKeyboardButton("پشتیبان‌گیری", callback_data="admin_backup")],
+    [InlineKeyboardButton("بازیابی", callback_data="admin_restore")],
+    [InlineKeyboardButton("بازگشت", callback_data="manage")],
+]
+
+settings_keyboard = [
+    [InlineKeyboardButton("محدودیت درخواست", callback_data="admin_set_rate_limit")],
+    [InlineKeyboardButton("مدیریت قابلیت‌ها", callback_data="admin_manage_features")],
+    [InlineKeyboardButton("بازگشت", callback_data="manage")],
+]
+
+manage_keyboard = [
+    [InlineKeyboardButton("آمار", callback_data="admin_stats")],
+    [InlineKeyboardButton("مدیریت کاربران", callback_data="admin_user_management")],
+    [InlineKeyboardButton("تنظیمات", callback_data="admin_settings")],
+    [InlineKeyboardButton("پشتیبان‌گیری", callback_data="admin_backup_menu")],
+    [InlineKeyboardButton("بازگشت", callback_data="home")],
+]
