@@ -43,7 +43,11 @@ def user_tracking_middleware(func):
             user = update.effective_user
             if user:
                 if user_repo.is_banned(user_id=user.id):
-                    await update.message.chat.send_message("You are banned from this bot!")
+                    if update.callback_query:
+                        await update.callback_query.message.reply_text(text="🍌 You are banned from this bot!")
+                    else:
+                        await update.message.set_reaction(reaction='🍌')
+                        await update.message.reply_text(text="🍌 You are banned from this bot!")
                     return
                 
                 try:
