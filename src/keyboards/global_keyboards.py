@@ -50,6 +50,10 @@ setting_keyboard = [
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
 
+manage_keyboard = [
+            [InlineKeyboardButton("بازگشت", callback_data="home")],
+        ]
+
 calculator_keyboard = [
                 [InlineKeyboardButton("دلار به تومان", switch_inline_query_current_chat="ToToman ")],
                 [InlineKeyboardButton("تومان به ارزهای دیگر", switch_inline_query_current_chat="FromToman ")],
