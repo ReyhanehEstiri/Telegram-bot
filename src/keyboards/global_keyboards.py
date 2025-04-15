@@ -43,6 +43,7 @@ setting_keyboard = [
         ]
 
 manage_keyboard = [
+            [InlineKeyboardButton("آمار", callback_data="admin_stats")],
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
 
@@ -61,3 +62,25 @@ about_keyboard = [
             [InlineKeyboardButton("بازگشت", callback_data="home")],
         ]
 
+# Add these keyboards
+admin_message_options_keyboard = [
+    [InlineKeyboardButton("ارسال به کاربر خاص", callback_data="admin_message_user")],
+    [InlineKeyboardButton("ارسال به همه کاربران", callback_data="admin_message_all")],
+    [InlineKeyboardButton("بازگشت", callback_data="manage")],
+]
+
+admin_message_cancel_keyboard = [
+    [InlineKeyboardButton("لغو", callback_data="manage")],
+]
+
+admin_back_to_manage_keyboard = [
+    [InlineKeyboardButton("بازگشت به مدیریت", callback_data="manage")],
+]
+
+# Update the manage_keyboard to include message options
+manage_keyboard = [
+    [InlineKeyboardButton("آمار", callback_data="admin_stats")],
+    [InlineKeyboardButton("مشاهده کاربران اخیر", callback_data="admin_recent_users")],
+    [InlineKeyboardButton("مدیریت پیام‌ها", callback_data="admin_message_options")],
+    [InlineKeyboardButton("بازگشت", callback_data="home")],
+]
