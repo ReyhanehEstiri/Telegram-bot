@@ -20,6 +20,7 @@ class CryptoService(PriceService):
             'LTC':'NaN',
             'DOGE': 'NaN',
         }
+        self.trends = {}
 
     def get_cprice(self, symbol: str = None) -> float:
         self._update_prices()
@@ -35,7 +36,7 @@ class CryptoService(PriceService):
         """
         try:
             self._update_prices(force_update)
-            return crypto_price_report(self.cache, self.last_update).strip()
+            return crypto_price_report(self.cache, self.last_update, trends=self.trends).strip()
         except Exception as e:
             logger.error(e)
             return get_data_failed_message.strip()
@@ -68,9 +69,17 @@ class CryptoService(PriceService):
 
             logger.info("sending request to https://twilight-voice-a325.ghanbarimatin6.workers.dev/")
             response = requests.get('https://twilight-voice-a325.ghanbarimatin6.workers.dev/', params=params, headers=headers)
+            data = response.json()['current']
         except Exception as e:
             logger.error(e)
             return None
+
+        self.trends = {
+            'BTC': data['crypto-bitcoin'].get('dt'),
+            'ETH': data['crypto-ethereum'].get('dt'),
+            'LTC': data['crypto-litecoin'].get('dt'),
+            'DOGE': data['crypto-dogecoin'].get('dt')
+        }
 
         self.cache = {
             'BTC': round(float(response.json()['current']['crypto-bitcoin']['p'].replace(",", "")) / 10, 2),
@@ -79,3 +88,5 @@ class CryptoService(PriceService):
             'DOGE': round(float(response.json()['current']['crypto-dogecoin']['p'].replace(",", "")) / 10, 4)
         }
         self.last_update = datetime.now()
+
+
