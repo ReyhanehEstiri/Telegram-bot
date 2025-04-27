@@ -106,6 +106,7 @@ class DollarService(PriceService):
             elif new_dollar_price < self.last_dollar_price:
                 self.send_price_change_message("کاهش", new_dollar_price)
 
+
         self.last_dollar_price = new_dollar_price
 
         self.trends = {
