@@ -19,8 +19,8 @@ Start using the bot on Telegram:
 ## 📚 Commands
 
 | Command             | Description |
-|---------------------|-----------|
-| `/start`            | Start bot |
+|---------------------|------------|
+| `/start`            | Start bot  |
 
 
 ## ⚙️ Developer Setup
