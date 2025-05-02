@@ -98,6 +98,30 @@ settings_keyboard = [
     [InlineKeyboardButton("بازگشت", callback_data="manage")],
 ]
 
+setting_keyboard = [
+    [InlineKeyboardButton("🌐 تغییر زبان", callback_data="change_language")],
+    [InlineKeyboardButton("بازگشت", callback_data="home")],
+]
+
+language_keyboard = [
+    [InlineKeyboardButton("🇮🇷 فارسی", callback_data="lang_fa")],
+    [InlineKeyboardButton("🇺🇸 English", callback_data="lang_en")],
+    [InlineKeyboardButton("بازگشت", callback_data="setting")],
+]
+
+main_menu_keyboard_en = [
+    [InlineKeyboardButton("💰 Gold Price", callback_data="gold")],
+    [InlineKeyboardButton("💵 Dollar Rate", callback_data="dollar")],
+    [InlineKeyboardButton("💹 Cryptocurrency", callback_data="crypto")],
+    [InlineKeyboardButton("🧮 Calculator", callback_data="calculator"), InlineKeyboardButton("🗞 Economic News", callback_data="news")],
+    [InlineKeyboardButton("📮 Support", callback_data="support")],
+    [InlineKeyboardButton("🎲 Fun", callback_data="fun"), InlineKeyboardButton("Settings", callback_data="setting")],
+    [InlineKeyboardButton("✔️ About Us", callback_data="about")]
+]
+
+admin_main_menu_keyboard_en = main_menu_keyboard_en + [[InlineKeyboardButton("Admin Panel", callback_data="manage")]]
+
+
 manage_keyboard = [
     [InlineKeyboardButton("آمار", callback_data="admin_stats")],
     [InlineKeyboardButton("پیام به کاربر", callback_data="admin_message_options")],
