@@ -19,7 +19,6 @@ class DollarService(PriceService):
 
     def __init__(self):
         self.last_update = None
-        self.last_dollar_price = None
         self.cache = {
             'USD_FREE': 'NaN',
             'EUR': 'NaN',
@@ -95,19 +94,6 @@ class DollarService(PriceService):
             logger.error(e)
             return None
 
-        api_dollar_price = round(int(data['price_dollar_rl']['p'].replace(",", "")) / 10, 2)
-        simulated_dollar_price = api_dollar_price + 100
-
-        new_dollar_price = simulated_dollar_price
-
-        if self.last_dollar_price is not None and new_dollar_price != self.last_dollar_price:
-            if new_dollar_price > self.last_dollar_price:
-                self.send_price_change_message("افزایش", new_dollar_price)
-            elif new_dollar_price < self.last_dollar_price:
-                self.send_price_change_message("کاهش", new_dollar_price)
-
-
-        self.last_dollar_price = new_dollar_price
 
         self.trends = {
             'USD_FREE': data['price_dollar_rl'].get('dt'),
@@ -126,7 +112,3 @@ class DollarService(PriceService):
         }
 
         self.last_update = datetime.now()
-
-    def send_price_change_message(self, change_type, new_price):
-        message = f"قیمت دلار {change_type} یافته است. قیمت جدید: {new_price} تومان."
-        logger.info(f"Sending price change message: {message}")
